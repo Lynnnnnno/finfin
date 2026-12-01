@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Statements and labelled data: never commit real ones.
+# Only files inside a synthetic/ folder are allowed.
+*.[cC][sS][vV]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.[pP][dD][fF]
+!**/synthetic/**/*.[cC][sS][vV]
+# Power BI files can embed data: allow only builds made from synthetic data
+*.pbix
+!powerbi/synthetic/*.pbix
+!powerbi/synthetic/*.pdf
+private/
+
+# Builds and caches
+node_modules/
+dist/
+__pycache__/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
