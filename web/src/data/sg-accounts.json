@@ -1,0 +1,502 @@
+{
+ "version": 1,
+ "note": "Fixed list of Singapore accounts used by the account setup and check-in dropdowns. kind is asset or liability. class is cash, invested or other (CPF may be added later). Review the list before each release: new banks and platforms launch and close.",
+ "categories": [
+  {
+   "id": "bank",
+   "label": "Banks, digital banks and wallets",
+   "institutions": [
+    {
+     "id": "dbs",
+     "name": "DBS"
+    },
+    {
+     "id": "posb",
+     "name": "POSB"
+    },
+    {
+     "id": "ocbc",
+     "name": "OCBC"
+    },
+    {
+     "id": "uob",
+     "name": "UOB"
+    },
+    {
+     "id": "standard-chartered",
+     "name": "Standard Chartered"
+    },
+    {
+     "id": "citibank",
+     "name": "Citibank"
+    },
+    {
+     "id": "hsbc",
+     "name": "HSBC"
+    },
+    {
+     "id": "maybank",
+     "name": "Maybank"
+    },
+    {
+     "id": "cimb",
+     "name": "CIMB"
+    },
+    {
+     "id": "rhb",
+     "name": "RHB"
+    },
+    {
+     "id": "bank-of-china",
+     "name": "Bank of China"
+    },
+    {
+     "id": "icbc",
+     "name": "ICBC"
+    },
+    {
+     "id": "gxs-bank",
+     "name": "GXS Bank"
+    },
+    {
+     "id": "maribank",
+     "name": "MariBank"
+    },
+    {
+     "id": "trust-bank",
+     "name": "Trust Bank"
+    },
+    {
+     "id": "revolut",
+     "name": "Revolut"
+    },
+    {
+     "id": "wise",
+     "name": "Wise"
+    },
+    {
+     "id": "youtrip",
+     "name": "YouTrip"
+    },
+    {
+     "id": "grabpay",
+     "name": "GrabPay"
+    },
+    {
+     "id": "other-bank-or-wallet",
+     "name": "Other bank or wallet"
+    }
+   ],
+   "accountTypes": [
+    {
+     "id": "savings",
+     "name": "Savings",
+     "kind": "asset",
+     "class": "cash"
+    },
+    {
+     "id": "spending---current",
+     "name": "Spending / current",
+     "kind": "asset",
+     "class": "cash"
+    },
+    {
+     "id": "fixed-deposit",
+     "name": "Fixed deposit",
+     "kind": "asset",
+     "class": "cash"
+    },
+    {
+     "id": "multi-currency",
+     "name": "Multi-currency",
+     "kind": "asset",
+     "class": "cash"
+    },
+    {
+     "id": "srs",
+     "name": "SRS",
+     "kind": "asset",
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "id": "brokerage",
+   "label": "Brokerages",
+   "institutions": [
+    {
+     "id": "moomoo",
+     "name": "moomoo"
+    },
+    {
+     "id": "tiger-brokers",
+     "name": "Tiger Brokers"
+    },
+    {
+     "id": "interactive-brokers",
+     "name": "Interactive Brokers"
+    },
+    {
+     "id": "webull",
+     "name": "Webull"
+    },
+    {
+     "id": "saxo",
+     "name": "Saxo"
+    },
+    {
+     "id": "fsmone",
+     "name": "FSMOne"
+    },
+    {
+     "id": "phillip-securities-(poems)",
+     "name": "Phillip Securities (POEMS)"
+    },
+    {
+     "id": "ocbc-securities",
+     "name": "OCBC Securities"
+    },
+    {
+     "id": "uob-kay-hian",
+     "name": "UOB Kay Hian"
+    },
+    {
+     "id": "cgs-international",
+     "name": "CGS International"
+    },
+    {
+     "id": "dbs-vickers",
+     "name": "DBS Vickers"
+    },
+    {
+     "id": "maybank-securities",
+     "name": "Maybank Securities"
+    },
+    {
+     "id": "gotrade",
+     "name": "Gotrade"
+    },
+    {
+     "id": "other-brokerage",
+     "name": "Other brokerage"
+    }
+   ],
+   "accountTypes": [
+    {
+     "id": "brokerage-account",
+     "name": "Brokerage account",
+     "kind": "asset",
+     "class": "invested"
+    }
+   ]
+  },
+  {
+   "id": "robo",
+   "label": "Robo-advisors",
+   "institutions": [
+    {
+     "id": "syfe",
+     "name": "Syfe"
+    },
+    {
+     "id": "stashaway",
+     "name": "StashAway"
+    },
+    {
+     "id": "endowus",
+     "name": "Endowus"
+    },
+    {
+     "id": "autowealth",
+     "name": "AutoWealth"
+    },
+    {
+     "id": "moneyowl",
+     "name": "MoneyOwl"
+    },
+    {
+     "id": "kristalai",
+     "name": "Kristal.AI"
+    },
+    {
+     "id": "other-robo-advisor",
+     "name": "Other robo-advisor"
+    }
+   ],
+   "accountTypes": [
+    {
+     "id": "portfolio",
+     "name": "Portfolio",
+     "kind": "asset",
+     "class": "invested"
+    }
+   ]
+  },
+  {
+   "id": "gov",
+   "label": "Government securities",
+   "institutions": [],
+   "accountTypes": [
+    {
+     "id": "singapore-savings-bond-ssb",
+     "name": "Singapore Savings Bond (SSB)",
+     "kind": "asset",
+     "class": "other"
+    },
+    {
+     "id": "treasury-bills-t-bills",
+     "name": "Treasury bills (T-bills)",
+     "kind": "asset",
+     "class": "other"
+    },
+    {
+     "id": "sgs-bonds",
+     "name": "SGS bonds",
+     "kind": "asset",
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "id": "crypto",
+   "label": "Crypto",
+   "institutions": [
+    {
+     "id": "coinbase",
+     "name": "Coinbase"
+    },
+    {
+     "id": "coinhako",
+     "name": "Coinhako"
+    },
+    {
+     "id": "cryptocom",
+     "name": "Crypto.com"
+    },
+    {
+     "id": "binance",
+     "name": "Binance"
+    },
+    {
+     "id": "gemini",
+     "name": "Gemini"
+    },
+    {
+     "id": "kraken",
+     "name": "Kraken"
+    },
+    {
+     "id": "self-custody-wallet",
+     "name": "Self-custody wallet"
+    },
+    {
+     "id": "other-exchange",
+     "name": "Other exchange"
+    }
+   ],
+   "accountTypes": [
+    {
+     "id": "crypto-holdings",
+     "name": "Crypto holdings",
+     "kind": "asset",
+     "class": "invested"
+    }
+   ]
+  },
+  {
+   "id": "other_asset",
+   "label": "Other assets",
+   "institutions": [],
+   "accountTypes": [
+    {
+     "id": "other-asset",
+     "name": "Other asset",
+     "kind": "asset",
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "id": "credit_card",
+   "label": "Credit cards",
+   "institutions": [
+    {
+     "id": "dbs",
+     "name": "DBS"
+    },
+    {
+     "id": "posb",
+     "name": "POSB"
+    },
+    {
+     "id": "ocbc",
+     "name": "OCBC"
+    },
+    {
+     "id": "uob",
+     "name": "UOB"
+    },
+    {
+     "id": "standard-chartered",
+     "name": "Standard Chartered"
+    },
+    {
+     "id": "citibank",
+     "name": "Citibank"
+    },
+    {
+     "id": "hsbc",
+     "name": "HSBC"
+    },
+    {
+     "id": "maybank",
+     "name": "Maybank"
+    },
+    {
+     "id": "cimb",
+     "name": "CIMB"
+    },
+    {
+     "id": "american-express",
+     "name": "American Express"
+    },
+    {
+     "id": "trust-bank",
+     "name": "Trust Bank"
+    },
+    {
+     "id": "other-card-issuer",
+     "name": "Other card issuer"
+    }
+   ],
+   "accountTypes": [
+    {
+     "id": "credit-card-balance",
+     "name": "Credit card balance",
+     "kind": "liability",
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "id": "loan",
+   "label": "Loans",
+   "institutions": [
+    {
+     "id": "hdb",
+     "name": "HDB"
+    },
+    {
+     "id": "dbs",
+     "name": "DBS"
+    },
+    {
+     "id": "posb",
+     "name": "POSB"
+    },
+    {
+     "id": "ocbc",
+     "name": "OCBC"
+    },
+    {
+     "id": "uob",
+     "name": "UOB"
+    },
+    {
+     "id": "standard-chartered",
+     "name": "Standard Chartered"
+    },
+    {
+     "id": "citibank",
+     "name": "Citibank"
+    },
+    {
+     "id": "hsbc",
+     "name": "HSBC"
+    },
+    {
+     "id": "maybank",
+     "name": "Maybank"
+    },
+    {
+     "id": "cimb",
+     "name": "CIMB"
+    },
+    {
+     "id": "moe",
+     "name": "MOE"
+    },
+    {
+     "id": "other-lender",
+     "name": "Other lender"
+    }
+   ],
+   "accountTypes": [
+    {
+     "id": "student---tuition-loan",
+     "name": "Student / tuition loan",
+     "kind": "liability",
+     "class": "other"
+    },
+    {
+     "id": "housing-loan",
+     "name": "Housing loan",
+     "kind": "liability",
+     "class": "other"
+    },
+    {
+     "id": "car-loan",
+     "name": "Car loan",
+     "kind": "liability",
+     "class": "other"
+    },
+    {
+     "id": "personal-loan",
+     "name": "Personal loan",
+     "kind": "liability",
+     "class": "other"
+    },
+    {
+     "id": "renovation-loan",
+     "name": "Renovation loan",
+     "kind": "liability",
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "id": "paylater",
+   "label": "Buy now, pay later",
+   "institutions": [
+    {
+     "id": "atome",
+     "name": "Atome"
+    },
+    {
+     "id": "grab-paylater",
+     "name": "Grab PayLater"
+    },
+    {
+     "id": "shopback-paylater",
+     "name": "ShopBack PayLater"
+    },
+    {
+     "id": "spaylater-(shopee)",
+     "name": "SPayLater (Shopee)"
+    },
+    {
+     "id": "other-provider",
+     "name": "Other provider"
+    }
+   ],
+   "accountTypes": [
+    {
+     "id": "pay-later-balance",
+     "name": "Pay later balance",
+     "kind": "liability",
+     "class": "other"
+    }
+   ]
+  }
+ ]
+}

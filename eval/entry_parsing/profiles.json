@@ -1,0 +1,209 @@
+{
+ "full": [
+  {
+   "name": "DBS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "POSB",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "OCBC",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "UOB",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "GXS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "SRS",
+   "type": "asset",
+   "class": "other"
+  },
+  {
+   "name": "SSB",
+   "type": "asset",
+   "class": "other"
+  },
+  {
+   "name": "Syfe",
+   "type": "asset",
+   "class": "invested"
+  },
+  {
+   "name": "moomoo",
+   "type": "asset",
+   "class": "invested"
+  },
+  {
+   "name": "Citi Card",
+   "type": "liability",
+   "class": "other"
+  },
+  {
+   "name": "Student Loan",
+   "type": "liability",
+   "class": "other"
+  }
+ ],
+ "minimal": [
+  {
+   "name": "DBS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "OCBC",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "Citi Card",
+   "type": "liability",
+   "class": "other"
+  }
+ ],
+ "cards": [
+  {
+   "name": "DBS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "Citi Card",
+   "type": "liability",
+   "class": "other"
+  },
+  {
+   "name": "UOB Card",
+   "type": "liability",
+   "class": "other"
+  }
+ ],
+ "full_cpf": [
+  {
+   "name": "DBS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "POSB",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "OCBC",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "UOB",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "GXS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "SRS",
+   "type": "asset",
+   "class": "other"
+  },
+  {
+   "name": "SSB",
+   "type": "asset",
+   "class": "other"
+  },
+  {
+   "name": "Syfe",
+   "type": "asset",
+   "class": "invested"
+  },
+  {
+   "name": "moomoo",
+   "type": "asset",
+   "class": "invested"
+  },
+  {
+   "name": "Citi Card",
+   "type": "liability",
+   "class": "other"
+  },
+  {
+   "name": "Student Loan",
+   "type": "liability",
+   "class": "other"
+  },
+  {
+   "name": "CPF OA",
+   "type": "asset",
+   "class": "CPF"
+  },
+  {
+   "name": "CPF SA",
+   "type": "asset",
+   "class": "CPF"
+  },
+  {
+   "name": "CPF MA",
+   "type": "asset",
+   "class": "CPF"
+  }
+ ],
+ "minimal_cpf": [
+  {
+   "name": "DBS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "OCBC",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "CPF OA",
+   "type": "asset",
+   "class": "CPF"
+  },
+  {
+   "name": "Citi Card",
+   "type": "liability",
+   "class": "other"
+  }
+ ],
+ "cards_cpf": [
+  {
+   "name": "DBS",
+   "type": "asset",
+   "class": "cash"
+  },
+  {
+   "name": "CPF OA",
+   "type": "asset",
+   "class": "CPF"
+  },
+  {
+   "name": "Citi Card",
+   "type": "liability",
+   "class": "other"
+  },
+  {
+   "name": "UOB Card",
+   "type": "liability",
+   "class": "other"
+  }
+ ]
+}
