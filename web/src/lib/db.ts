@@ -1,6 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { AssetClass, Kind } from "./catalogue";
-import type { Goal } from "./goals";
+import { toAllocations, type Allocation, type Goal } from "./goals";
 
 export interface Account {
   id?: number;
@@ -48,6 +48,18 @@ class FinfinDB extends Dexie {
       checkins: "++id, &month",
     });
     this.version(2).stores({ goals: "++id" });
+    // v3: goals count a share of each account instead of the whole balance
+    this.version(3)
+      .stores({ goals: "++id" })
+      .upgrade((tx) =>
+        tx
+          .table("goals")
+          .toCollection()
+          .modify((g: { accountIds?: number[]; allocations?: Allocation[] }) => {
+            if (g.accountIds && !g.allocations) g.allocations = toAllocations(g.accountIds);
+            delete g.accountIds;
+          }),
+      );
   }
 }
 

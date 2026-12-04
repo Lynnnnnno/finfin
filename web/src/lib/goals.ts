@@ -1,13 +1,24 @@
 import type { Snapshot } from "./db";
 import { addMonths, monthsBetween } from "./months";
 
+/** How much of one account counts toward one goal. An account's shares across all goals should total at most 100. */
+export interface Allocation {
+  accountId: number;
+  percent: number; // whole number, 1-100
+}
+
 export interface Goal {
   id?: number;
   name: string;
   target: number;
   month: string; // target month, YYYY-MM
-  accountIds: number[]; // the accounts the person chose to count toward this goal
+  allocations: Allocation[]; // the accounts (and shares of them) the person chose for this goal
   createdAt: number;
+}
+
+/** Goals saved before shares existed counted each ticked account in full. */
+export function toAllocations(accountIds: number[]): Allocation[] {
+  return accountIds.map((accountId) => ({ accountId, percent: 100 }));
 }
 
 export type GoalState = "reached" | "no-data" | "overdue" | "unknown" | "ahead" | "on_track" | "behind";
@@ -39,26 +50,26 @@ function asOfBalance(snapshots: Snapshot[], accountId: number, month: string): n
   return best?.balance ?? 0;
 }
 
-/** The chosen accounts' combined balance at each month where any of them was entered. */
-export function goalSeries(accountIds: number[], snapshots: Snapshot[]): { month: string; total: number }[] {
-  const ids = new Set(accountIds);
+/** The goal's share of its accounts, combined, at each month where any of those accounts was entered. */
+export function goalSeries(allocations: Allocation[], snapshots: Snapshot[]): { month: string; total: number }[] {
+  const ids = new Set(allocations.filter((a) => a.percent > 0).map((a) => a.accountId));
   const months = [...new Set(snapshots.filter((s) => ids.has(s.accountId)).map((s) => s.month))].sort();
   return months.map((month) => ({
     month,
-    total: accountIds.reduce((sum, id) => sum + asOfBalance(snapshots, id, month), 0),
+    total: allocations.reduce((sum, a) => sum + (asOfBalance(snapshots, a.accountId, month) * a.percent) / 100, 0),
   }));
 }
 
 /**
  * Where a goal stands. All arithmetic lives here; the AI only describes the result.
  *
- * - progress = the chosen accounts' latest balances, as of their latest entered month
+ * - progress = each chosen account's latest balance x the share given to this goal
  * - needed   = (target - progress) / months from that month to the target month
  * - pace     = average monthly change over the last PACE_WINDOW_MONTHS of entries
  * - ahead if pace >= 1.2 x needed, on track if pace >= needed, otherwise behind
  */
-export function goalStatus(goal: Pick<Goal, "target" | "month" | "accountIds">, snapshots: Snapshot[]): GoalStatus {
-  const series = goalSeries(goal.accountIds, snapshots);
+export function goalStatus(goal: Pick<Goal, "target" | "month" | "allocations">, snapshots: Snapshot[]): GoalStatus {
+  const series = goalSeries(goal.allocations, snapshots);
   const base = { target: goal.target, monthsLeft: null, needed: null, pace: null, projectedMonth: null };
   if (series.length === 0) {
     return { ...base, state: "no-data", current: 0, pct: 0, remaining: goal.target, asOf: null };

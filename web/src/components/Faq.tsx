@@ -69,7 +69,15 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     items: [
       {
         q: "Which accounts count toward a goal?",
-        a: "The ones you tick, for each goal. Progress is the combined latest balance of those accounts.",
+        a: "The ones you tick, for each goal. Progress is the latest balance of each ticked account, times the share you gave that goal.",
+      },
+      {
+        q: "Can one account count toward two goals?",
+        a: "Yes, by splitting it. Give each goal a percentage of the account, for example 60% to your emergency fund and 40% to a holiday. The shares of one account should add up to 100% or less, so the same money is never counted twice. The Alignment page shows every split and fixes mistakes.",
+      },
+      {
+        q: "What does the Alignment page tell me?",
+        a: "Which account feeds which goal, how much of your savings isn't assigned to any goal, and whether your savings are growing fast enough to fund all your goals together. It adds up what each unfinished goal needs per month and compares that total with your recent pace.",
       },
       {
         q: "How does finfin decide if I'm on track?",

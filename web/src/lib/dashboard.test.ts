@@ -70,7 +70,7 @@ describe("accountHistory", () => {
 describe("goalSeries", () => {
   it("carries each chosen account's latest balance to each month", () => {
     // account 1 entered Sep and Nov, account 2 only Nov: Sep total excludes it
-    expect(goalSeries([1, 2], snaps)).toEqual([
+    expect(goalSeries([{ accountId: 1, percent: 100 }, { accountId: 2, percent: 100 }], snaps)).toEqual([
       { month: "2026-09", total: 1000 },
       { month: "2026-11", total: 4500 },
     ]);
@@ -79,7 +79,7 @@ describe("goalSeries", () => {
 
 describe("goalStatus", () => {
   const sn = (rows: [string, number][]) => rows.map(([m, b]) => snap(m, 1, b));
-  const goal = (target: number, month: string) => ({ target, month, accountIds: [1] });
+  const goal = (target: number, month: string) => ({ target, month, allocations: [{ accountId: 1, percent: 100 }] });
 
   it("has no data without entries", () => {
     expect(goalStatus(goal(1000, "2027-01"), []).state).toBe("no-data");

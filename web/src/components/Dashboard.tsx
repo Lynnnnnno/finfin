@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { accountHistory, breakdownForMonth, changeVsPrevious, netWorthSeries, type Change } from "../lib/dashboard";
+import { alignmentSummary } from "../lib/alignment";
 import type { Account, CheckInLog, Snapshot } from "../lib/db";
+import type { Goal } from "../lib/goals";
 import { fromMonthIndex, monthIndex, monthLabel, shortMonthLabel } from "../lib/months";
 import { formatAxis, formatDuration, formatSGD, formatSGDWhole } from "../lib/money";
+import FundingLine from "./FundingLine";
 import { Button, Card } from "./ui";
 
 // Colours follow the reference data-viz palette (categorical slots 1-3, de-emphasis grey).
@@ -207,6 +210,30 @@ function Breakdown({ accounts, snapshots, month }: { accounts: Account[]; snapsh
   );
 }
 
+function AlignmentCard({ accounts, snapshots, goals, onOpen }: { accounts: Account[]; snapshots: Snapshot[]; goals: Goal[]; onOpen: () => void }) {
+  const sum = alignmentSummary(accounts, goals, snapshots);
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-base font-semibold">Your goals together</h2>
+        <Button variant="secondary" className="shrink-0 px-3 py-1.5 text-xs" onClick={onOpen}>
+          See alignment
+        </Button>
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-slate-700">
+        {sum.healthy} of {goals.length} {goals.length === 1 ? "goal is" : "goals are"} on track, ahead or reached. <FundingLine funding={sum.funding} />
+      </p>
+      {sum.unassigned > 0 && <p className="mt-1 text-sm text-slate-500">{formatSGDWhole(sum.unassigned)} of your savings isn't assigned to any goal.</p>}
+      {sum.overAssigned > 0 && (
+        <p className="mt-1 text-sm text-amber-800">
+          <span aria-hidden>! </span>
+          Some money is counted toward more than one goal. Open the alignment page to fix it.
+        </p>
+      )}
+    </Card>
+  );
+}
+
 function Spark({ values }: { values: number[] }) {
   const w = 88;
   const h = 28;
@@ -278,12 +305,16 @@ export default function Dashboard({
   accounts,
   snapshots,
   logs,
+  goals,
   onCheckIn,
+  onOpenAlignment,
 }: {
   accounts: Account[];
   snapshots: Snapshot[];
   logs: CheckInLog[];
+  goals: Goal[];
   onCheckIn: () => void;
+  onOpenAlignment: () => void;
 }) {
   const series = netWorthSeries(accounts, snapshots);
   if (series.length === 0) {
@@ -304,6 +335,7 @@ export default function Dashboard({
       <Hero netWorth={latest.netWorth} month={latest.month} change={changeVsPrevious(series)} lastLog={lastLog} />
       <Trend series={series} />
       <Breakdown accounts={accounts} snapshots={snapshots} month={latest.month} />
+      {goals.length > 0 && <AlignmentCard accounts={accounts} snapshots={snapshots} goals={goals} onOpen={onOpenAlignment} />}
       <Card>
         <h2 className="mb-1 text-base font-semibold">Your accounts</h2>
         <p className="mb-2 text-xs text-slate-500">Tap an account to see its history.</p>

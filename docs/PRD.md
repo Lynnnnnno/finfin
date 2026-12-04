@@ -60,7 +60,8 @@ The targets below are proposals, to be confirmed after the first round of user t
   - a trend line
   - a breakdown by type (cash, invested, liabilities)
   - each account's history
-- [ ] **Goals:** a name, target amount, target date, and which accounts count toward it, chosen by the user for each goal (e.g. "BTO downpayment — $30,000 by Dec 2028, counts OCBC + GXS"). Progress is the sum of the chosen accounts' latest balances. The app shows progress, the monthly amount needed and whether it's on track, ahead or behind.
+- [ ] **Goals:** a name, target amount, target date, and which accounts count toward it, chosen by the user for each goal (e.g. "BTO downpayment — $30,000 by Dec 2028, counts OCBC + GXS"). A user can have several goals, and an account can feed more than one goal by giving each goal a percentage share of it (e.g. MariBank 60% to the emergency fund, 40% to a holiday). Progress is the sum of each chosen account's latest balance times its share. The app shows progress, the monthly amount needed and whether it's on track, ahead or behind.
+- [ ] **Goal alignment:** a page (under Goals) and a summary card on the dashboard. It shows a grid of accounts against goals with editable shares, how much of each account is not assigned to any goal, a warning if an account's shares add to more than 100% (the same money would count twice), and whether the goals can be funded together: the combined monthly amount all open goals need against the pace savings are currently growing at. "Split evenly" fixes an over-assigned account. New goals default to the share of an account that other goals have not used, and a goal cannot be saved if it takes an account over 100%.
 - [ ] **AI monthly recap:** generated after each check-in. It covers what changed and by how much, the biggest mover, goal status and one suggestion. If an account moves by more than both the percentage and the dollar threshold (defaults 10% and $500, editable in settings), it asks "What happened?" and saves the answer as a note on that account's snapshot for the month.
 - [ ] **Ask finfin:** questions about the user's own history, e.g. "How much has my cash grown since March?" or "When do I hit $50k at this pace?"
 - [ ] **Backup and restore:** export a backup file protected by a passphrase, and import it on any device. The app shows when the last backup was made.
@@ -184,7 +185,7 @@ Everything runs on free tiers. The backend is stateless: it has no database and 
 
 - **accounts:** id, category, institution, account_type (all three from the fixed list; institution and account_type may be a custom name under "Other"), nickname (optional), type (asset or liability) and class (cash, invested, other), both set from the account type (CPF may be added later as an optional class), currency
 - **snapshots:** month, account_id, balance, note (the answer to "What happened?"). One row only for months the user entered. Months with no entry have no rows.
-- **goals:** name, target, date, account_ids
+- **goals:** name, target, date, allocations (each: account_id and a whole-number percent share of that account)
 - **settings:** local-only mode, own LLM key, last backup date, reminder preference, unusual-move thresholds (percentage and dollar amount, defaults 10% and $500), monthly expenses (v1.5)
 - **holdings (v2):** ticker, units, avg_cost, currency, account_id
 - **prices (v2):** cached in memory only

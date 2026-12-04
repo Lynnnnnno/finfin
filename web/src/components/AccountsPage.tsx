@@ -13,7 +13,7 @@ export default function AccountsPage({ accounts }: { accounts: Account[] }) {
       await db.accounts.delete(a.id!);
       // a removed account stops counting toward any goal
       for (const g of await db.goals.toArray()) {
-        if (g.accountIds.includes(a.id!)) await db.goals.update(g.id!, { accountIds: g.accountIds.filter((x) => x !== a.id) });
+        if (g.allocations.some((x) => x.accountId === a.id)) await db.goals.update(g.id!, { allocations: g.allocations.filter((x) => x.accountId !== a.id) });
       }
     });
   }

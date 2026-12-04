@@ -5,7 +5,7 @@ import AddAccountDialog from "./components/AddAccountDialog";
 import CheckInForm, { MonthPicker } from "./components/CheckInForm";
 import Dashboard from "./components/Dashboard";
 import Faq from "./components/Faq";
-import GoalsPage from "./components/GoalsPage";
+import GoalsPage, { type GoalsView } from "./components/GoalsPage";
 import { Button, Card } from "./components/ui";
 import { db } from "./lib/db";
 import { currentMonth } from "./lib/months";
@@ -22,6 +22,7 @@ const TABS: { id: Tab; label: string }[] = [
 export default function App() {
   const [chosenTab, setTab] = useState<Tab | null>(null);
   const [month, setMonth] = useState(currentMonth());
+  const [goalsView, setGoalsView] = useState<GoalsView>("goals");
   const [adding, setAdding] = useState(false);
   const [seed, setSeed] = useState<{ accountId: number; amount: string } | null>(null);
 
@@ -56,7 +57,19 @@ export default function App() {
 
       {ready && (
         <>
-          {tab === "dashboard" && <Dashboard accounts={accounts} snapshots={snapshots} logs={logs} onCheckIn={() => setTab("checkin")} />}
+          {tab === "dashboard" && (
+            <Dashboard
+              accounts={accounts}
+              snapshots={snapshots}
+              logs={logs}
+              goals={goals}
+              onCheckIn={() => setTab("checkin")}
+              onOpenAlignment={() => {
+                setGoalsView("alignment");
+                setTab("goals");
+              }}
+            />
+          )}
           {/* Kept mounted (just hidden) so unsaved amounts survive a visit to another tab */}
           <div hidden={tab !== "checkin"}>
             {accounts.length === 0 ? (
@@ -98,7 +111,7 @@ export default function App() {
               </>
             )}
           </div>
-          {tab === "goals" && <GoalsPage accounts={accounts} snapshots={snapshots} goals={goals} />}
+          {tab === "goals" && <GoalsPage accounts={accounts} snapshots={snapshots} goals={goals} view={goalsView} onView={setGoalsView} />}
           {tab === "accounts" && <AccountsPage accounts={accounts} />}
           {tab === "faq" && <Faq />}
         </>

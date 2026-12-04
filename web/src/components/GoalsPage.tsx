@@ -1,25 +1,21 @@
 import { useState } from "react";
 import { db, type Account, type Snapshot } from "../lib/db";
-import { goalStatus, type Goal, type GoalState } from "../lib/goals";
+import { goalStatus, type Goal } from "../lib/goals";
 import { monthLabel } from "../lib/months";
 import { formatSGDWhole } from "../lib/money";
+import AlignmentPage from "./AlignmentPage";
+import GoalChip from "./GoalChip";
 import GoalDialog from "./GoalDialog";
 import { Button, Card } from "./ui";
 
-const CHIP: Record<GoalState, { icon: string; label: string; cls: string }> = {
-  reached: { icon: "✓", label: "Reached", cls: "bg-blue-50 text-blue-800" },
-  ahead: { icon: "▲", label: "Ahead", cls: "bg-emerald-50 text-emerald-800" },
-  on_track: { icon: "✓", label: "On track", cls: "bg-emerald-50 text-emerald-800" },
-  behind: { icon: "▼", label: "Behind", cls: "bg-amber-50 text-amber-900" },
-  overdue: { icon: "!", label: "Past the target date", cls: "bg-amber-50 text-amber-900" },
-  unknown: { icon: "…", label: "Need one more check-in to judge the pace", cls: "bg-slate-100 text-slate-700" },
-  "no-data": { icon: "…", label: "No balances yet", cls: "bg-slate-100 text-slate-700" },
-};
-
 function GoalCard({ goal, accounts, snapshots, onEdit }: { goal: Goal; accounts: Account[]; snapshots: Snapshot[]; onEdit: () => void }) {
   const s = goalStatus(goal, snapshots);
-  const chip = CHIP[s.state];
-  const counted = goal.accountIds.map((id) => accounts.find((a) => a.id === id)?.name).filter(Boolean);
+  const counted = goal.allocations
+    .map((al) => {
+      const name = accounts.find((a) => a.id === al.accountId)?.name;
+      return name ? (al.percent < 100 ? `${name} (${al.percent}%)` : name) : null;
+    })
+    .filter(Boolean);
 
   async function remove() {
     if (confirm(`Delete the goal "${goal.name}"?`)) await db.goals.delete(goal.id!);
@@ -34,9 +30,7 @@ function GoalCard({ goal, accounts, snapshots, onEdit }: { goal: Goal; accounts:
             {formatSGDWhole(goal.target)} by {monthLabel(goal.month)}
           </div>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${chip.cls}`}>
-          <span aria-hidden>{chip.icon}</span> {chip.label}
-        </span>
+        <GoalChip state={s.state} />
       </div>
 
       <div className="mt-4">
@@ -96,17 +90,46 @@ function GoalCard({ goal, accounts, snapshots, onEdit }: { goal: Goal; accounts:
   );
 }
 
-export default function GoalsPage({ accounts, snapshots, goals }: { accounts: Account[]; snapshots: Snapshot[]; goals: Goal[] }) {
+export type GoalsView = "goals" | "alignment";
+
+export default function GoalsPage({
+  accounts,
+  snapshots,
+  goals,
+  view,
+  onView,
+}: {
+  accounts: Account[];
+  snapshots: Snapshot[];
+  goals: Goal[];
+  view: GoalsView;
+  onView: (v: GoalsView) => void;
+}) {
   const [editing, setEditing] = useState<Goal | "new" | null>(null);
   const assets = accounts.filter((a) => a.kind === "asset");
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Goals</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-1 rounded-xl bg-slate-200/60 p-1" role="tablist" aria-label="Goals view">
+          {(["goals", "alignment"] as const).map((v) => (
+            <button
+              key={v}
+              role="tab"
+              aria-selected={view === v}
+              onClick={() => onView(v)}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${view === v ? "bg-white shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+            >
+              {v === "goals" ? "Goals" : "Alignment"}
+            </button>
+          ))}
+        </div>
         <Button onClick={() => setEditing("new")}>+ New goal</Button>
       </div>
-      {goals.length === 0 ? (
+
+      {view === "alignment" ? (
+        <AlignmentPage accounts={accounts} snapshots={snapshots} goals={goals} onNewGoal={() => setEditing("new")} />
+      ) : goals.length === 0 ? (
         <Card className="text-center">
           <p className="mx-auto max-w-sm text-sm text-slate-600">
             Set a goal, like an emergency fund or a BTO downpayment, and finfin shows whether you're on track.
@@ -119,7 +142,7 @@ export default function GoalsPage({ accounts, snapshots, goals }: { accounts: Ac
         goals.map((g) => <GoalCard key={g.id} goal={g} accounts={accounts} snapshots={snapshots} onEdit={() => setEditing(g)} />)
       )}
       {editing && (
-        <GoalDialog goal={editing === "new" ? undefined : editing} accounts={assets} onClose={() => setEditing(null)} />
+        <GoalDialog goal={editing === "new" ? undefined : editing} goals={goals} accounts={assets} onClose={() => setEditing(null)} />
       )}
     </div>
   );

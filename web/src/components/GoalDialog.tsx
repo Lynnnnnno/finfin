@@ -1,30 +1,42 @@
 import { useState } from "react";
+import { remainingShare, usedPercent } from "../lib/alignment";
 import { db, type Account } from "../lib/db";
 import type { Goal } from "../lib/goals";
 import { currentMonth } from "../lib/months";
 import { parseAmount, sanitizeAmount } from "../lib/money";
 import { Button, Input, Label } from "./ui";
 
+const cleanPercent = (v: string) => {
+  const digits = v.replace(/\D/g, "").slice(0, 3);
+  return digits === "" ? "" : String(Math.min(100, Number(digits)));
+};
+
 export default function GoalDialog({
   goal,
+  goals,
   accounts,
   onClose,
 }: {
   goal?: Goal;
+  goals: Goal[]; // every goal, so shares already given to other goals are known
   accounts: Account[]; // the accounts that can count toward a goal (assets)
   onClose: () => void;
 }) {
   const [name, setName] = useState(goal?.name ?? "");
   const [target, setTarget] = useState(goal ? String(goal.target) : "");
   const [month, setMonth] = useState(goal?.month ?? "");
-  const [ids, setIds] = useState<Set<number>>(new Set(goal?.accountIds ?? []));
+  // account id -> share of that account (as typed) for the accounts ticked for this goal
+  const [shares, setShares] = useState<Record<number, string>>(
+    Object.fromEntries((goal?.allocations ?? []).map((a) => [a.accountId, String(a.percent)])),
+  );
   const [error, setError] = useState("");
+  const others = (id: number) => usedPercent(goals, id, goal?.id);
 
-  const toggle = (id: number) =>
-    setIds((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
+  const tick = (id: number) => setShares((s) => ({ ...s, [id]: String(remainingShare(goals, id, goal?.id)) }));
+  const untick = (id: number) =>
+    setShares((s) => {
+      const n = { ...s };
+      delete n[id];
       return n;
     });
 
@@ -34,8 +46,22 @@ export default function GoalDialog({
     if (t === null || t <= 0) return setError("Enter a target amount above 0.");
     if (!month) return setError("Choose the month you want to reach it by.");
     if (month < currentMonth()) return setError("Choose a month that hasn't passed yet.");
-    if (ids.size === 0) return setError("Choose at least one account that counts toward this goal.");
-    const data = { name: name.trim(), target: t, month, accountIds: [...ids].sort((a, b) => a - b) };
+    const chosen = Object.entries(shares).map(([id, p]) => ({ accountId: Number(id), percent: Number(p) }));
+    if (chosen.length === 0) return setError("Choose at least one account that counts toward this goal.");
+    for (const c of chosen) {
+      const acc = accounts.find((a) => a.id === c.accountId);
+      if (!acc) continue;
+      if (!(c.percent >= 1)) return setError(`Enter how much of ${acc.name} counts (1 to 100%).`);
+      if (c.percent + others(c.accountId) > 100) {
+        const left = remainingShare(goals, c.accountId, goal?.id);
+        return setError(
+          left === 0
+            ? `${acc.name} is fully assigned to other goals. Free some up on the Alignment page, or use a different account.`
+            : `${acc.name} would be over 100%: other goals already use ${others(c.accountId)}% of it. Give this goal ${left}% or less.`,
+        );
+      }
+    }
+    const data = { name: name.trim(), target: t, month, allocations: chosen.sort((a, b) => a.accountId - b.accountId) };
     if (goal?.id) await db.goals.update(goal.id, data);
     else await db.goals.add({ ...data, createdAt: Date.now() });
     onClose();
@@ -71,31 +97,48 @@ export default function GoalDialog({
           </div>
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <Label>Which accounts count toward it?</Label>
-              <div className="flex gap-1">
-                <Button type="button" variant="ghost" className="px-2 py-0.5 text-xs" onClick={() => setIds(new Set(accounts.map((a) => a.id!)))}>
-                  All
-                </Button>
-                <Button type="button" variant="ghost" className="px-2 py-0.5 text-xs" onClick={() => setIds(new Set())}>
-                  None
-                </Button>
-              </div>
+              <Label>Which accounts count, and how much of each?</Label>
+              <Button type="button" variant="ghost" className="px-2 py-0.5 text-xs" onClick={() => setShares({})}>
+                None
+              </Button>
             </div>
             {accounts.length === 0 ? (
               <p className="text-sm text-slate-500">Add an account first.</p>
             ) : (
               <ul className="divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
-                {accounts.map((a) => (
-                  <li key={a.id}>
-                    <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
-                      <input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={ids.has(a.id!)} onChange={() => toggle(a.id!)} />
-                      {a.name}
-                    </label>
-                  </li>
-                ))}
+                {accounts.map((a) => {
+                  const id = a.id!;
+                  const on = id in shares;
+                  const used = others(id);
+                  return (
+                    <li key={id} className="flex items-center gap-3 px-3 py-2 text-sm">
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                        <input type="checkbox" className="h-4 w-4 shrink-0 accent-emerald-600" checked={on} onChange={() => (on ? untick(id) : tick(id))} />
+                        <span className="min-w-0">
+                          <span className="block truncate">{a.name}</span>
+                          {used > 0 && <span className="block text-xs text-slate-500">{used}% used by other goals</span>}
+                        </span>
+                      </label>
+                      {on && (
+                        <div className="flex shrink-0 items-center gap-1">
+                          <Input
+                            aria-label={`Share of ${a.name}`}
+                            inputMode="numeric"
+                            className="w-16 text-right"
+                            value={shares[id]}
+                            onChange={(e) => setShares((s) => ({ ...s, [id]: cleanPercent(e.target.value) }))}
+                          />
+                          <span className="text-slate-500">%</span>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
-            <p className="mt-1 text-xs text-slate-500">Progress is the combined latest balance of the accounts you tick.</p>
+            <p className="mt-1 text-xs text-slate-500">
+              When an account is shared between goals, each goal gets its own slice, so the same money is never counted twice.
+            </p>
           </div>
           {error && <p className="text-sm text-rose-600">{error}</p>}
         </div>
