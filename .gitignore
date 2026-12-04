@@ -24,3 +24,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .DS_Store
+
+# Backup files hold personal data (encrypted, but still never commit them)
+*.finfin

@@ -8,6 +8,7 @@ import { buildRecap, type Mover } from "../lib/recap";
 import { ADVICE_FOOTER, biggestMoverLine, caveats, goalLines, headline, moverPhrase, suggestionText, unusualQuestion } from "../lib/recapText";
 import type { Thresholds } from "../lib/settings";
 import { useAiRecap } from "../lib/useAiRecap";
+import BackupReminder from "./BackupReminder";
 import GoalChip from "./GoalChip";
 import { Button, Card, Select } from "./ui";
 
@@ -67,6 +68,7 @@ export default function Recap({
   onMonth,
   onCheckIn,
   onOpenSettings,
+  onOpenBackup,
 }: {
   accounts: Account[];
   snapshots: Snapshot[];
@@ -78,6 +80,7 @@ export default function Recap({
   onMonth: (m: string) => void;
   onCheckIn: () => void;
   onOpenSettings: () => void;
+  onOpenBackup: () => void;
 }) {
   const months = useMemo(() => [...new Set(snapshots.map((s) => s.month))].sort().reverse(), [snapshots]);
   const selected = month && months.includes(month) ? month : months[0];
@@ -121,6 +124,8 @@ export default function Recap({
           </Select>
         )}
       </div>
+
+      <BackupReminder onBackup={onOpenBackup} />
 
       <Card>
         <p className="text-lg font-medium leading-snug">{useAi ? ai.headline : headline(r)}</p>

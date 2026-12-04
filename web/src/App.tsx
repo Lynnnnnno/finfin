@@ -8,6 +8,7 @@ import Faq from "./components/Faq";
 import Recap from "./components/Recap";
 import GoalsPage, { type GoalsView } from "./components/GoalsPage";
 import { Button, Card } from "./components/ui";
+import { deleteAll, loadSample } from "./lib/data";
 import { db } from "./lib/db";
 import { currentMonth } from "./lib/months";
 import { readAiSettings, readThresholds } from "./lib/settings";
@@ -19,7 +20,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "checkin", label: "Check-in" },
   { id: "recap", label: "Recap" },
   { id: "goals", label: "Goals" },
-  { id: "accounts", label: "Accounts" },
+  { id: "accounts", label: "Settings" },
   { id: "faq", label: "FAQ" },
 ];
 
@@ -37,8 +38,31 @@ export default function App() {
   const goals = useLiveQuery(() => db.goals.orderBy("id").toArray());
   const settings = useLiveQuery(() => db.settings.toArray());
   const ready = accounts && snapshots && logs && goals && settings;
+  const sampleActive = (settings?.find((s) => s.key === "sample")?.value as { active?: boolean } | undefined)?.active === true;
+  const hasData = !!snapshots && snapshots.length > 0;
   const thresholds = readThresholds(settings?.find((s) => s.key === "thresholds")?.value);
   const ai = readAiSettings(settings?.find((s) => s.key === "ai")?.value);
+
+  // Once there is real data, ask the browser not to clear it. It may or may not agree (see Settings).
+  useEffect(() => {
+    if (hasData && !sampleActive) navigator.storage?.persist?.().catch(() => {});
+  }, [hasData, sampleActive]);
+
+  function openBackup() {
+    setTab("accounts");
+    setTimeout(() => document.getElementById("backup")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
+
+  async function startSample() {
+    await loadSample();
+    setTab("dashboard");
+  }
+
+  async function clearSample() {
+    if (!confirm("Clear the sample data and start with your own?")) return;
+    await deleteAll();
+    setTab("checkin");
+  }
 
   // The free server sleeps when idle: wake it early if AI is on. Sends no data.
   useEffect(() => {
@@ -68,6 +92,17 @@ export default function App() {
         </nav>
       </header>
 
+      {ready && sampleActive && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          <span>
+            You're looking at <b>sample data</b>. Nothing here is real.
+          </span>
+          <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={clearSample}>
+            Clear it and start my own
+          </Button>
+        </div>
+      )}
+
       {ready && (
         <>
           {tab === "dashboard" && (
@@ -91,9 +126,12 @@ export default function App() {
                 <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">
                   Add the accounts you want to track, then enter a balance for each. It takes about two minutes a month.
                 </p>
-                <Button className="mt-4" onClick={() => setAdding(true)}>
-                  Add your first account
-                </Button>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Button onClick={() => setAdding(true)}>Add your first account</Button>
+                  <Button variant="secondary" onClick={startSample}>
+                    Try with sample data
+                  </Button>
+                </div>
                 {adding && (
                   <AddAccountDialog
                     onClose={() => setAdding(false)}
@@ -139,10 +177,11 @@ export default function App() {
               onMonth={setRecapMonth}
               onCheckIn={() => setTab("checkin")}
               onOpenSettings={() => setTab("accounts")}
+              onOpenBackup={openBackup}
             />
           )}
           {tab === "goals" && <GoalsPage accounts={accounts} snapshots={snapshots} goals={goals} view={goalsView} onView={setGoalsView} />}
-          {tab === "accounts" && <AccountsPage accounts={accounts} thresholds={thresholds} ai={ai} />}
+          {tab === "accounts" && <AccountsPage accounts={accounts} thresholds={thresholds} ai={ai} onSampleLoaded={() => setTab("dashboard")} />}
           {tab === "faq" && <Faq />}
         </>
       )}

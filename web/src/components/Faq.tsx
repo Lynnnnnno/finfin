@@ -19,11 +19,15 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "What if I clear my browser data or switch devices?",
-        a: "Your data is lost, because it only exists in this browser. Keep a backup before clearing site data. Encrypted backup and restore are planned but are not in this version yet.",
+        a: "Your data is lost unless you have a backup, because it only exists in this browser. Make one under Settings, in Backup and restore, and restore it on any device from the same place. finfin reminds you to back up after each check-in.",
+      },
+      {
+        q: "How does the backup work, and is it safe?",
+        a: "You choose a passphrase and finfin makes a single encrypted file (AES-256, with the key made from your passphrase on your device). The file never leaves your device unless you move it. Nobody can open it without the passphrase, including us, and we can't recover a forgotten one, so keep it safe. Backups don't include the AI switch, so restoring never turns AI on. Restoring replaces what's on the device, and finfin tells you what will be replaced before it does.",
       },
       {
         q: "Will AI see my numbers?",
-        a: "Only if you turn on the AI summary on the Accounts tab. It is off by default. When it is on, the recap's account and goal names and the amounts shown in it are sent to finfin's server, which passes them to an AI service and stores and logs nothing. Notes you write, your other months and your full history are never sent, and emails, phone numbers, NRIC/FIN and long digit runs in names are removed first. Turn the switch off and nothing is sent.",
+        a: "Only if you turn on the AI summary on the Settings tab. It is off by default. When it is on, the recap's account and goal names and the amounts shown in it are sent to finfin's server, which passes them to an AI service and stores and logs nothing. Notes you write, your other months and your full history are never sent, and emails, phone numbers, NRIC/FIN and long digit runs in names are removed first. Turn the switch off and nothing is sent.",
       },
       {
         q: "Can the AI make up numbers?",
@@ -31,7 +35,11 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "How do I delete everything?",
-        a: "For now, remove your accounts on the Accounts tab, or clear this site's data in your browser settings. A single \"delete everything\" button is planned.",
+        a: "Settings, then \"Your data on this device\", then \"Delete everything\". It removes every account, balance, goal, note and setting from this device after you confirm. Make a backup first if you might want it back.",
+      },
+      {
+        q: "What is the sample data?",
+        a: "A made-up profile with nine months of balances and three goals, so you can look around without entering your own numbers. Choose \"Try with sample data\" on the first screen. A banner reminds you it's not real, and \"Clear it and start my own\" removes it. It can only be loaded when the device has no data, so it can never overwrite yours.",
       },
     ],
   },
@@ -77,7 +85,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "Why does finfin ask \"What happened?\"",
-        a: "When an account moves by more than both limits in a month, it asks so you can leave yourself a note. The default limits are 10% and $500, and you can change them on the Accounts tab. Your note is saved on this device and appears in that account's history.",
+        a: "When an account moves by more than both limits in a month, it asks so you can leave yourself a note. The default limits are 10% and $500, and you can change them on the Settings tab. Your note is saved on this device and appears in that account's history.",
       },
       {
         q: "Why does the recap say an account wasn't entered?",
