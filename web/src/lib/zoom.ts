@@ -4,7 +4,7 @@
  * Scrolling moves you toward the finfin logo at the centre of the page. Four cards
  * are layered in front of it. As you scroll, the card you're reading grows gently and
  * fades as you pass through it, while the next one comes up from behind. There is no
- * rotation and no sideways movement, so it stays calm. After the last card the logo
+ * rotation, no sideways movement and nothing else drifting around, so it stays calm. After the last card the logo
  * drops to the centre and grows until its hole fills the screen and the app shows
  * through it.
  */
@@ -66,16 +66,4 @@ export function restOffset(height: number): number {
 /** How much the logo must grow in the final zoom so its hole covers a screen of this size. */
 export function zoomMaxFor(width: number, height: number): number {
   return (Math.hypot(width, height) / 2 / (HOLE * LOGO_END_RADIUS)) * 1.15;
-}
-
-/**
- * Soft rings that drift outward as you scroll, to give a feeling of moving forward.
- * phase 0..1 per ring; they fade in and out so nothing pops.
- */
-export function rings(t: number, count = 3): { radius: number; opacity: number }[] {
-  return Array.from({ length: count }, (_, i) => {
-    const raw = t * 0.35 + i / count;
-    const phase = raw - Math.floor(raw);
-    return { radius: 90 + phase * 760, opacity: Math.sin(phase * Math.PI) * 0.5 };
-  });
 }

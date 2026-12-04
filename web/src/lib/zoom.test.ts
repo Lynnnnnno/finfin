@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ENTER_AT, HOLE, LOGO_END_RADIUS, LOGO_START_RADIUS, PANELS, T_END, logoPose, panelPose, phases, restOffset, rings, settling, zoomMaxFor } from "./zoom";
+import { ENTER_AT, HOLE, LOGO_END_RADIUS, LOGO_START_RADIUS, PANELS, T_END, logoPose, panelPose, phases, restOffset, settling, zoomMaxFor } from "./zoom";
 
 describe("phases", () => {
   it("maps scroll to the cards, then the final zoom", () => {
@@ -110,19 +110,5 @@ describe("restOffset", () => {
     expect(restOffset(500)).toBe(150);
     expect(restOffset(844)).toBe(240);
     expect(restOffset(2000)).toBe(240);
-  });
-});
-
-describe("rings", () => {
-  it("drift outward as you scroll and fade at the ends so none pops", () => {
-    const a = rings(0);
-    const b = rings(0.5);
-    expect(a).toHaveLength(3);
-    expect(a.map((r) => r.radius)).not.toEqual(b.map((r) => r.radius));
-    for (let i = 0; i <= 200; i++) for (const r of rings((i / 200) * T_END)) {
-      expect(r.opacity).toBeGreaterThanOrEqual(0);
-      expect(r.opacity).toBeLessThanOrEqual(0.5);
-    }
-    expect(rings(0).some((r) => r.opacity < 0.01)).toBe(true); // one ring is always at its invisible end
   });
 });

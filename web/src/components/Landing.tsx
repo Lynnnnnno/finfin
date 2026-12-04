@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ENTER_AT, HOLE, PANELS, T_END, logoPose, panelPose, phases, restOffset, rings, zoomMaxFor } from "../lib/zoom";
+import { ENTER_AT, HOLE, PANELS, T_END, logoPose, panelPose, phases, restOffset, zoomMaxFor } from "../lib/zoom";
 import LogoMark, { RING_GRADIENT } from "./LogoMark";
 
 const INK = "#1f2147";
@@ -13,7 +13,6 @@ const BLOBS = [
   "radial-gradient(42% 38% at 14% 86%, #ffe9a6 0%, rgba(255,233,166,0) 70%)",
   "radial-gradient(34% 30% at 50% 52%, #ffe0ef 0%, rgba(255,224,239,0) 70%)",
 ].join(", ");
-const RING_COLOURS = ["#ff9b85", "#a99bff", "#6fbfff"];
 
 const COPY = [
   {
@@ -96,7 +95,6 @@ function ZoomIntro({ onEnter }: { onEnter: () => void }) {
   const wrap = useRef<HTMLDivElement>(null);
   const curtain = useRef<HTMLDivElement>(null);
   const blobs = useRef<HTMLDivElement>(null);
-  const ringSvg = useRef<SVGSVGElement>(null);
   const logo = useRef<HTMLDivElement>(null);
   const glow = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLDivElement>(null);
@@ -146,8 +144,10 @@ function ZoomIntro({ onEnter }: { onEnter: () => void }) {
         s.opacity = String(Math.max(0, 1 - f * 4));
       }
       if (curtain.current) {
-        // the curtain has a hole exactly where the logo's hole is, so the app shows through the logo
-        const m = `radial-gradient(circle at 50% calc(50% + ${L.y.toFixed(2)}px), transparent ${hole}px, #000 ${hole + 0.75}px)`;
+        // Once the final zoom starts, the curtain gets a hole exactly where the logo's hole is, so the app
+        // shows through the logo. Before that the hole stays clean (no stray bits of the app showing).
+        const open = hole * Math.min(1, f / 0.04);
+        const m = `radial-gradient(circle at 50% calc(50% + ${L.y.toFixed(2)}px), transparent ${open}px, #000 ${open + 0.75}px)`;
         curtain.current.style.setProperty("-webkit-mask-image", m);
         curtain.current.style.setProperty("mask-image", m);
       }
@@ -160,13 +160,6 @@ function ZoomIntro({ onEnter }: { onEnter: () => void }) {
         const first = Math.max(0, 1 - t / 0.7);
         const last = Math.max(0, (t - 3.5) / 0.5) * Math.max(0, 1 - f * 3);
         s.opacity = String(Math.max(first, last));
-      }
-      if (ringSvg.current) {
-        const rs = rings(t);
-        ringSvg.current.querySelectorAll("circle").forEach((c, i) => {
-          c.setAttribute("r", rs[i].radius.toFixed(1));
-          c.setAttribute("opacity", (rs[i].opacity * Math.max(0, 1 - f * 2)).toFixed(3));
-        });
       }
       if (hint.current) hint.current.style.opacity = String(Math.max(0, 1 - t * 5));
       if (skip.current) {
@@ -199,12 +192,6 @@ function ZoomIntro({ onEnter }: { onEnter: () => void }) {
         <div ref={curtain} className="absolute inset-0 overflow-hidden" style={{ background: BG }}>
           <div ref={blobs} className="absolute inset-[-8%]" style={{ background: BLOBS }} />
         </div>
-
-        <svg ref={ringSvg} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          {RING_COLOURS.map((c) => (
-            <circle key={c} cx="50%" cy="50%" r="100" fill="none" stroke={c} strokeWidth="2" opacity="0" />
-          ))}
-        </svg>
 
         <div
           ref={glow}
