@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { db, type Account, type CheckInLog, type Snapshot } from "../lib/db";
 import type { Goal } from "../lib/goals";
+import { API_URL } from "../lib/aiRecap";
 import { monthLabel } from "../lib/months";
 import { formatDuration } from "../lib/money";
 import { buildRecap, type Mover } from "../lib/recap";
 import { ADVICE_FOOTER, biggestMoverLine, caveats, goalLines, headline, moverPhrase, suggestionText, unusualQuestion } from "../lib/recapText";
 import type { Thresholds } from "../lib/settings";
+import { useAiRecap } from "../lib/useAiRecap";
 import GoalChip from "./GoalChip";
 import { Button, Card, Select } from "./ui";
 
@@ -60,18 +62,22 @@ export default function Recap({
   goals,
   logs,
   thresholds,
+  aiEnabled,
   month,
   onMonth,
   onCheckIn,
+  onOpenSettings,
 }: {
   accounts: Account[];
   snapshots: Snapshot[];
   goals: Goal[];
   logs: CheckInLog[];
   thresholds: Thresholds;
+  aiEnabled: boolean;
   month: string | null;
   onMonth: (m: string) => void;
   onCheckIn: () => void;
+  onOpenSettings: () => void;
 }) {
   const months = useMemo(() => [...new Set(snapshots.map((s) => s.month))].sort().reverse(), [snapshots]);
   const selected = month && months.includes(month) ? month : months[0];
@@ -79,6 +85,10 @@ export default function Recap({
     () => (selected ? buildRecap(accounts, snapshots, goals, selected, thresholds) : null),
     [accounts, snapshots, goals, selected, thresholds],
   );
+
+  const { status, ai } = useAiRecap(r, aiEnabled);
+  const [standard, setStandard] = useState(false);
+  const useAi = status === "ready" && ai !== null && !standard;
 
   if (!r || !selected) {
     return (
@@ -113,7 +123,17 @@ export default function Recap({
       </div>
 
       <Card>
-        <p className="text-lg font-medium leading-snug">{headline(r)}</p>
+        <p className="text-lg font-medium leading-snug">{useAi ? ai.headline : headline(r)}</p>
+        {status === "loading" && <p className="mt-2 text-xs text-slate-500">Writing a friendlier summary with AI… the standard recap is below meanwhile.</p>}
+        {status === "failed" && <p className="mt-2 text-xs text-slate-500">The AI summary isn't available right now, so this is the standard recap.</p>}
+        {status === "ready" && (
+          <p className="mt-2 text-xs text-slate-500">
+            Written by AI from your numbers. Every figure was checked against finfin's own calculations.{" "}
+            <button type="button" className="font-medium underline" onClick={() => setStandard((v) => !v)}>
+              {standard ? "Show AI version" : "Show standard version"}
+            </button>
+          </p>
+        )}
         {log && (
           <p className="mt-2 text-xs text-slate-500">
             Check-in took {formatDuration(log.durationSec)}
@@ -133,7 +153,7 @@ export default function Recap({
               ))}
               {r.movers.length > 5 && <li className="text-slate-500">and {r.movers.length - 5} more</li>}
             </ul>
-            {big && <p className="mt-2 text-sm text-slate-600">{big}</p>}
+            {big && !useAi && <p className="mt-2 text-sm text-slate-600">{big}</p>}
           </div>
         )}
         {r.movers.length === 0 && big && <p className="mt-3 text-sm text-slate-600">{big}</p>}
@@ -154,10 +174,11 @@ export default function Recap({
         <Card>
           <h3 className="mb-2 text-sm font-semibold text-slate-500">Your goals</h3>
           <ul className="divide-y divide-slate-100">
-            {r.goals.map(({ goal, status }, i) => (
+            {useAi && <li className="pb-2.5 text-sm">{ai.goals}</li>}
+            {r.goals.map(({ goal, status: gs }, i) => (
               <li key={goal.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5">
-                <p className="min-w-0 flex-1 text-sm">{lines[i]}</p>
-                <GoalChip state={status.state} short />
+                <p className="min-w-0 flex-1 text-sm">{useAi ? goal.name : lines[i]}</p>
+                <GoalChip state={gs.state} short />
               </li>
             ))}
           </ul>
@@ -166,9 +187,18 @@ export default function Recap({
 
       <Card className="bg-emerald-50/60 ring-emerald-200">
         <h3 className="mb-1 text-sm font-semibold text-emerald-900">One suggestion</h3>
-        <p className="text-sm leading-relaxed text-slate-800">{suggestionText(r)}</p>
+        <p className="text-sm leading-relaxed text-slate-800">{useAi ? ai.suggestion : suggestionText(r)}</p>
         <p className="mt-2 text-xs text-slate-500">{ADVICE_FOOTER}</p>
       </Card>
+
+      {API_URL && !aiEnabled && (
+        <Card className="text-center">
+          <p className="text-sm text-slate-600">Want this written in a friendlier way? Turn on the AI summary. It sends figures only, and you can see exactly what in the settings.</p>
+          <Button variant="secondary" className="mt-3" onClick={onOpenSettings}>
+            See AI settings
+          </Button>
+        </Card>
+      )}
 
       <p className="text-center text-xs text-slate-400">Summary written from your numbers. Every figure is calculated by finfin.</p>
     </div>

@@ -11,7 +11,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     items: [
       {
         q: "Where is my data stored?",
-        a: "Only in this browser, on this device. finfin has no accounts and no server database, and nothing you enter is sent anywhere. finfin never stores your data: it lives on your device.",
+        a: "Only in this browser, on this device. finfin has no accounts and no server database, and by default nothing you enter is sent anywhere. finfin never stores your data: it lives on your device. The only thing that ever leaves it is the optional AI summary, described below.",
       },
       {
         q: "Does finfin connect to my bank?",
@@ -23,7 +23,11 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "Will AI see my numbers?",
-        a: "There are no AI features in this version. When they arrive they will be optional, with a switch to turn all AI off. They are planned to see only account labels and amounts, never names or account numbers.",
+        a: "Only if you turn on the AI summary on the Accounts tab. It is off by default. When it is on, the recap's account and goal names and the amounts shown in it are sent to finfin's server, which passes them to an AI service and stores and logs nothing. Notes you write, your other months and your full history are never sent, and emails, phone numbers, NRIC/FIN and long digit runs in names are removed first. Turn the switch off and nothing is sent.",
+      },
+      {
+        q: "Can the AI make up numbers?",
+        a: "finfin calculates every figure. The AI only rewrites them into friendlier sentences, and finfin checks that every dollar amount and percentage in its answer matches a calculated figure. If anything doesn't match, if it sounds like investment advice, or if the AI can't be reached, you see the standard recap instead.",
       },
       {
         q: "How do I delete everything?",

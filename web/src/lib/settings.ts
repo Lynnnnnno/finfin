@@ -13,3 +13,12 @@ export function readThresholds(value: unknown): Thresholds {
     amount: typeof v.amount === "number" && v.amount >= 0 ? v.amount : DEFAULT_THRESHOLDS.amount,
   };
 }
+
+/** AI is off until the person turns it on, because it sends figures to finfin's server. */
+export interface AiSettings {
+  enabled: boolean;
+}
+
+export function readAiSettings(value: unknown): AiSettings {
+  return { enabled: (value as Partial<AiSettings> | undefined)?.enabled === true };
+}

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { db, type Account } from "../lib/db";
-import type { Thresholds } from "../lib/settings";
+import type { AiSettings as Ai, Thresholds } from "../lib/settings";
+import AiSettings from "./AiSettings";
 import AddAccountDialog from "./AddAccountDialog";
 import ThresholdSettings from "./ThresholdSettings";
 import { Button, Card } from "./ui";
 
-export default function AccountsPage({ accounts, thresholds }: { accounts: Account[]; thresholds: Thresholds }) {
+export default function AccountsPage({ accounts, thresholds, ai }: { accounts: Account[]; thresholds: Thresholds; ai: Ai }) {
   const [adding, setAdding] = useState(false);
 
   async function remove(a: Account) {
@@ -49,6 +50,7 @@ export default function AccountsPage({ accounts, thresholds }: { accounts: Accou
       {adding && <AddAccountDialog showAmount={false} onClose={() => setAdding(false)} onAdded={() => setAdding(false)} />}
     </Card>
     <ThresholdSettings thresholds={thresholds} />
+    <AiSettings ai={ai} />
     </div>
   );
 }

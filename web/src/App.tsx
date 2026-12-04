@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import AccountsPage from "./components/AccountsPage";
 import AddAccountDialog from "./components/AddAccountDialog";
@@ -10,7 +10,8 @@ import GoalsPage, { type GoalsView } from "./components/GoalsPage";
 import { Button, Card } from "./components/ui";
 import { db } from "./lib/db";
 import { currentMonth } from "./lib/months";
-import { readThresholds } from "./lib/settings";
+import { readAiSettings, readThresholds } from "./lib/settings";
+import { wakeServer } from "./lib/aiRecap";
 
 type Tab = "dashboard" | "checkin" | "recap" | "goals" | "accounts" | "faq";
 const TABS: { id: Tab; label: string }[] = [
@@ -37,6 +38,12 @@ export default function App() {
   const settings = useLiveQuery(() => db.settings.toArray());
   const ready = accounts && snapshots && logs && goals && settings;
   const thresholds = readThresholds(settings?.find((s) => s.key === "thresholds")?.value);
+  const ai = readAiSettings(settings?.find((s) => s.key === "ai")?.value);
+
+  // The free server sleeps when idle: wake it early if AI is on. Sends no data.
+  useEffect(() => {
+    if (ai.enabled) wakeServer();
+  }, [ai.enabled]);
 
   // Until the person picks a tab: the dashboard if they have data, otherwise the check-in.
   const tab: Tab = chosenTab ?? (snapshots && snapshots.length > 0 ? "dashboard" : "checkin");
@@ -127,13 +134,15 @@ export default function App() {
               goals={goals}
               logs={logs}
               thresholds={thresholds}
+              aiEnabled={ai.enabled}
               month={recapMonth}
               onMonth={setRecapMonth}
               onCheckIn={() => setTab("checkin")}
+              onOpenSettings={() => setTab("accounts")}
             />
           )}
           {tab === "goals" && <GoalsPage accounts={accounts} snapshots={snapshots} goals={goals} view={goalsView} onView={setGoalsView} />}
-          {tab === "accounts" && <AccountsPage accounts={accounts} thresholds={thresholds} />}
+          {tab === "accounts" && <AccountsPage accounts={accounts} thresholds={thresholds} ai={ai} />}
           {tab === "faq" && <Faq />}
         </>
       )}
