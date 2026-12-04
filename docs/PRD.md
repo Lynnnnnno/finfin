@@ -193,7 +193,8 @@ Everything runs on free tiers. The backend is stateless: it has no database and 
 | Backend | Python FastAPI, stateless, hosted on Render free. It forwards LLM and price requests, and keeps API keys out of the browser. |
 | LLM | Groq free tier, with JSON output and tool calling, validated with Pydantic. Check Groq's current data-use terms before launch. |
 | Market data (v2) | A free price API plus an exchange-rate API, cached on the backend to stay within free limits |
-| Quality | Vitest, pytest, and an evaluation script for recap numbers and tool choice (and entry parsing, if one-line entry is added); all run in GitHub Actions CI |
+| Quality | Vitest, pytest, and an evaluation script for recap numbers and tool choice (and entry parsing, if one-line entry is added); all run in GitHub Actions CI (type check, tests, build, a check that no secrets are committed) on every push and pull request |
+| Deploy | GitHub Actions deploys the web app to Vercel after the checks pass: `main` to production, pull requests to a preview. The API is deployed separately to Render |
 | BI | Export to CSV for a Power BI net-worth report (v1.5) |
 
 ### Data model

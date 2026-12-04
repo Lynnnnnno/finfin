@@ -1,0 +1,7 @@
+# Never upload local settings or dependencies. Vercel installs and builds on its own servers.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+.vercel

@@ -1,0 +1,150 @@
+name: CI/CD
+
+# Every push and pull request is tested. The deploy job only runs after all the checks pass,
+# and only if the Vercel secrets exist (see "CI/CD" in the README).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: No secrets, local settings or backup files are committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "::error::A .env file is tracked. Remove it from git and rotate any key in it."; exit 1
+          fi
+          if git ls-files | grep -E '\.finfin$'; then
+            echo "::error::A backup file is tracked."; exit 1
+          fi
+          if git grep -nE 'gsk_[A-Za-z0-9]{20,}'; then
+            echo "::error::Something that looks like a Groq API key is committed. Rotate it."; exit 1
+          fi
+          echo "clean"
+
+  web:
+    name: Web (types, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: "" # the public build has no AI server address unless one is set on Vercel
+      - name: The build must not contain a local address or a key
+        run: |
+          if grep -rl 'localhost:8000' dist; then echo "::error::a local API address is in the build"; exit 1; fi
+          if grep -rEl 'gsk_[A-Za-z0-9]{20,}' dist; then echo "::error::a key is in the build"; exit 1; fi
+
+  api:
+    name: API (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: "Tests (a fake AI is used, so no key and no network)"
+        run: python -m pytest -q
+
+  eval:
+    name: Evaluation set checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: eval/entry_parsing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python score.py --validate
+      - run: python score.py --validate --include-cpf
+      - run: python -m unittest -q
+
+  deploy:
+    name: Deploy to Vercel
+    needs: [hygiene, web, api, eval]
+    # Pull requests from forks have no access to secrets, so they are never deployed.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Check the Vercel secrets exist
+        id: secrets
+        working-directory: .
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy skipped: add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID as repository secrets (see the README)."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.configured == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.configured == 'true'
+        with:
+          node-version: 22
+      - name: Install Vercel CLI
+        if: steps.secrets.outputs.configured == 'true'
+        run: npm install --global vercel@latest
+      - name: Pull Vercel settings (${{ env.TARGET }})
+        if: steps.secrets.outputs.configured == 'true'
+        run: vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+      - name: Build
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          if [ "$TARGET" = "production" ]; then vercel build --prod --token="$VERCEL_TOKEN"; else vercel build --token="$VERCEL_TOKEN"; fi
+      - name: Deploy
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          if [ "$TARGET" = "production" ]; then URL=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"); else URL=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN"); fi
+          echo "Deployed ($TARGET): $URL"
+          echo "### Deployed ($TARGET)" >> "$GITHUB_STEP_SUMMARY"
+          echo "$URL" >> "$GITHUB_STEP_SUMMARY"
