@@ -1,12 +1,24 @@
 /**
- * Parse what a person types into an amount box: "1200", "1,200.50", "$1,200".
- * Returns null if it isn't a plain number. Shorthand like "4.2k" is deliberately
- * not accepted here (it is ambiguous, see eval/README.md).
+ * Clean what is typed or pasted into an amount box: digits and one decimal
+ * point only, at most 2 decimal places and 12 whole digits. Anything else
+ * (symbols, commas, letters, minus) is removed. Liabilities are entered as
+ * the amount owed, so no sign is needed.
  */
+export function sanitizeAmount(input: string): string {
+  let s = input.replace(/[^\d.]/g, "");
+  const dot = s.indexOf(".");
+  if (dot !== -1) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, "");
+  if (s.startsWith(".")) s = "0" + s;
+  const [whole, frac] = s.split(".");
+  const w = whole.slice(0, 12);
+  return frac === undefined ? w : `${w}.${frac.slice(0, 2)}`;
+}
+
+/** Parse an amount box: "1200" or "1200.50". Returns null if empty or not a plain number. */
 export function parseAmount(input: string): number | null {
-  const cleaned = input.trim().replace(/^S?\$/i, "").replace(/,/g, "").replace(/\s/g, "");
-  if (!/^-?\d+(\.\d{1,2})?$/.test(cleaned)) return null;
-  return Number(cleaned);
+  const t = input.trim();
+  if (!/^\d+\.?\d{0,2}$/.test(t)) return null;
+  return Number(t);
 }
 
 const sgd = new Intl.NumberFormat("en-SG", { style: "currency", currency: "SGD" });

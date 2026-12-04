@@ -1,22 +1,45 @@
 import { describe, expect, it } from "vitest";
 import { buildAccount } from "./accounts";
-import { prefillRows, toBalance, toEntered } from "./checkin";
-import { parseAmount } from "./money";
+import { initialAmounts, toBalance, toEntered } from "./checkin";
+import { parseAmount, sanitizeAmount } from "./money";
 import type { Account, Snapshot } from "./db";
 
-describe("parseAmount", () => {
-  it("accepts plain numbers", () => {
-    expect(parseAmount("1200")).toBe(1200);
-    expect(parseAmount("1,200.50")).toBe(1200.5);
-    expect(parseAmount("$12,300")).toBe(12300);
-    expect(parseAmount("S$500")).toBe(500);
-    expect(parseAmount("0")).toBe(0);
+describe("sanitizeAmount", () => {
+  it("keeps digits and one decimal point", () => {
+    expect(sanitizeAmount("1200")).toBe("1200");
+    expect(sanitizeAmount("1200.5")).toBe("1200.5");
+    expect(sanitizeAmount("1200.50")).toBe("1200.50");
+    expect(sanitizeAmount("")).toBe("");
   });
-  it("rejects shorthand and junk", () => {
-    expect(parseAmount("4.2k")).toBeNull();
-    expect(parseAmount("")).toBeNull();
-    expect(parseAmount("abc")).toBeNull();
-    expect(parseAmount("1.234")).toBeNull();
+  it("strips symbols, commas, letters and minus signs", () => {
+    expect(sanitizeAmount("$1,200")).toBe("1200");
+    expect(sanitizeAmount("S$1,234.56")).toBe("1234.56");
+    expect(sanitizeAmount("-500")).toBe("500");
+    expect(sanitizeAmount("4.2k")).toBe("4.2");
+    expect(sanitizeAmount("abc")).toBe("");
+    expect(sanitizeAmount("1 200")).toBe("1200");
+  });
+  it("limits to 2 decimal places and one decimal point", () => {
+    expect(sanitizeAmount("12.345")).toBe("12.34");
+    expect(sanitizeAmount("1.2.3")).toBe("1.23");
+    expect(sanitizeAmount("..5")).toBe("0.5");
+  });
+  it("starts a leading decimal point with 0 and caps whole digits", () => {
+    expect(sanitizeAmount(".5")).toBe("0.5");
+    expect(sanitizeAmount("1234567890123456")).toBe("123456789012");
+  });
+});
+
+describe("parseAmount", () => {
+  it("accepts plain numbers with up to 2 decimals", () => {
+    expect(parseAmount("1200")).toBe(1200);
+    expect(parseAmount("1200.5")).toBe(1200.5);
+    expect(parseAmount("1200.50")).toBe(1200.5);
+    expect(parseAmount("0")).toBe(0);
+    expect(parseAmount("5.")).toBe(5);
+  });
+  it("rejects everything else", () => {
+    for (const bad of ["", "abc", "1.234", "4.2k", "1,200", "$500", "-5", "5.123"]) expect(parseAmount(bad)).toBeNull();
   });
 });
 
@@ -55,29 +78,26 @@ describe("buildAccount", () => {
   });
 });
 
-describe("prefillRows", () => {
+describe("initialAmounts", () => {
   const acc = (id: number, kind: "asset" | "liability" = "asset"): Account => ({
     id, categoryId: "bank", institutionId: null, institutionName: null, accountTypeId: "x", accountTypeName: "x",
     name: `a${id}`, kind, class: "cash", currency: "SGD", createdAt: 0,
   });
   const snap = (month: string, accountId: number, balance: number): Snapshot => ({ month, accountId, balance });
-  const accounts = [acc(1), acc(2, "liability")];
+  const accounts = [acc(1), acc(2, "liability"), acc(3)];
 
-  it("uses each account's most recent earlier amount", () => {
+  it("lists every account, starting from its most recent earlier amount", () => {
     const snaps = [snap("2026-09", 1, 100), snap("2026-10", 1, 200), snap("2026-08", 2, -50)];
-    const rows = prefillRows(accounts, snaps, "2026-11");
-    expect(rows.map((r) => [r.accountId, r.amount])).toEqual([[1, "200"], [2, "50"]]);
+    expect(initialAmounts(accounts, snaps, "2026-11")).toEqual({ 1: "200", 2: "50", 3: "" });
   });
-  it("shows exactly the saved rows when the month already has entries", () => {
+  it("uses this month's saved amount when there is one", () => {
     const snaps = [snap("2026-10", 1, 200), snap("2026-11", 1, 300)];
-    const rows = prefillRows(accounts, snaps, "2026-11");
-    expect(rows.map((r) => [r.accountId, r.amount])).toEqual([[1, "300"]]);
+    expect(initialAmounts(accounts, snaps, "2026-11")).toEqual({ 1: "300", 2: "", 3: "" });
   });
   it("ignores later months when filling in a past month", () => {
-    const snaps = [snap("2026-10", 1, 200)];
-    expect(prefillRows(accounts, snaps, "2026-09")).toEqual([]);
+    expect(initialAmounts(accounts, [snap("2026-10", 1, 200)], "2026-09")).toEqual({ 1: "", 2: "", 3: "" });
   });
-  it("is empty with no history", () => {
-    expect(prefillRows(accounts, [], "2026-11")).toEqual([]);
+  it("is all empty with no history", () => {
+    expect(initialAmounts(accounts, [], "2026-11")).toEqual({ 1: "", 2: "", 3: "" });
   });
 });

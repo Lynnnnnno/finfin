@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes, InputHTMLAttributes } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -6,7 +6,7 @@ export function Button({
   variant = "primary",
   className,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
+}: ComponentProps<"button"> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
   const styles = {
     primary: "bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-300",
     secondary: "bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50",
@@ -26,14 +26,17 @@ export function Button({
 }
 
 const field =
-  "w-full rounded-lg border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500";
+  "rounded-lg border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500";
 
-export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cx(field, props.className)} />;
+/** Full width unless the caller sets its own width (w-*) or flex sizing. */
+const width = (className?: string) => (className && /(^|\s)(w-|flex-)/.test(className) ? "" : "w-full");
+
+export function Select(props: ComponentProps<"select">) {
+  return <select {...props} className={cx(field, width(props.className), props.className)} />;
 }
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cx(field, props.className)} />;
+export function Input(props: ComponentProps<"input">) {
+  return <input {...props} className={cx(field, width(props.className), props.className)} />;
 }
 
 export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) {

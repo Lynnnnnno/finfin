@@ -1,26 +1,20 @@
 import { useState } from "react";
 import { buildAccount } from "../lib/accounts";
 import { categories, getCategory, isOther } from "../lib/catalogue";
-import { db, type Account } from "../lib/db";
-import { parseAmount } from "../lib/money";
+import { db } from "../lib/db";
+import { parseAmount, sanitizeAmount } from "../lib/money";
 import { Button, Input, Label, Select } from "./ui";
 
 export default function AddAccountDialog({
   onClose,
   onAdded,
   showAmount = true,
-  existing,
 }: {
   onClose: () => void;
   /** amount is what was typed in the balance box ("" if left empty) */
   onAdded: (accountId: number, amount: string) => void;
   showAmount?: boolean;
-  /** accounts the person already has that can be picked instead of creating a new one */
-  existing?: Account[];
 }) {
-  // "new" = create an account; a number string = pick an existing one; "" = nothing chosen yet
-  const [choice, setChoice] = useState<string>(existing?.length ? "" : "new");
-  const picking = choice !== "" && choice !== "new";
   const [categoryId, setCategoryId] = useState(categories[0].id);
   const category = getCategory(categoryId);
   const [institutionId, setInstitutionId] = useState<string>("");
@@ -34,8 +28,6 @@ export default function AddAccountDialog({
   const inst = category.institutions.find((i) => i.id === institutionId);
   const needsName = !hasInstitutions || isOther(inst);
   const type = category.accountTypes.find((t) => t.id === typeId);
-  const pickedAccount = picking ? existing?.find((a) => a.id === Number(choice)) : undefined;
-  const isLiability = (pickedAccount ?? type)?.kind === "liability";
 
   function pickCategory(id: string) {
     const c = getCategory(id);
@@ -48,11 +40,9 @@ export default function AddAccountDialog({
 
   async function save() {
     try {
-      if (choice === "") throw new Error("Choose an account.");
       if (amount.trim() !== "" && parseAmount(amount) === null) {
-        throw new Error("Enter the balance as a number (e.g. 1200 or 1,200.50).");
+        throw new Error("Enter the balance as a number (e.g. 1200 or 1200.50).");
       }
-      if (picking) return onAdded(Number(choice), amount.trim());
       const account = buildAccount({
         categoryId,
         institutionId: institutionId || null,
@@ -69,30 +59,18 @@ export default function AddAccountDialog({
 
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-slate-900/40 p-4 sm:items-center" onClick={onClose}>
-      <div
+      <form
         role="dialog"
         aria-label="Add account"
         className="w-full max-w-md rounded-2xl bg-white p-5 text-left shadow-xl"
         onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
       >
         <h2 className="text-base font-semibold">{showAmount ? "Add an account and its balance" : "Add an account"}</h2>
         <div className="mt-4 space-y-3">
-          {existing && existing.length > 0 && (
-            <div>
-              <Label htmlFor="which">Account</Label>
-              <Select id="which" value={choice} onChange={(e) => { setChoice(e.target.value); setError(""); }}>
-                <option value="">Choose…</option>
-                {existing.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-                <option value="new">+ New account…</option>
-              </Select>
-            </div>
-          )}
-
-          {choice === "new" && (<>
           <div>
             <Label htmlFor="cat">What kind of account?</Label>
             <Select id="cat" value={categoryId} onChange={(e) => pickCategory(e.target.value)}>
@@ -138,44 +116,39 @@ export default function AddAccountDialog({
             </div>
           )}
 
-          </>)}
-
-          {showAmount && choice !== "" && (
+          {showAmount && (
             <div>
-              <Label htmlFor="amount">{isLiability ? "Amount owed" : "Balance"}</Label>
+              <Label htmlFor="amount">{type?.kind === "liability" ? "Amount owed" : "Balance"}</Label>
               <Input
                 id="amount"
                 inputMode="decimal"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => setAmount(sanitizeAmount(e.target.value))}
                 placeholder="e.g. 1200"
               />
             </div>
           )}
 
-          {choice === "new" && (
-            <>
-              <div>
-                <Label htmlFor="nick">Nickname (optional)</Label>
-                <Input id="nick" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="e.g. Emergency fund" />
-              </div>
-              {type && (
-                <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                  Counted as {type.kind === "liability" ? "something you owe" : "an asset"} ·{" "}
-                  {type.class === "cash" ? "cash" : type.class === "invested" ? "invested" : "other"}
-                </p>
-              )}
-            </>
+          <div>
+            <Label htmlFor="nick">Nickname (optional)</Label>
+            <Input id="nick" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="e.g. Emergency fund" />
+          </div>
+
+          {type && (
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              Counted as {type.kind === "liability" ? "something you owe" : "an asset"} ·{" "}
+              {type.class === "cash" ? "cash" : type.class === "invested" ? "invested" : "other"}
+            </p>
           )}
           {error && <p className="text-sm text-rose-600">{error}</p>}
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={save}>{showAmount ? "Add" : "Add account"}</Button>
+          <Button type="submit">{showAmount ? "Add" : "Add account"}</Button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }
