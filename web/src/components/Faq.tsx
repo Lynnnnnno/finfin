@@ -71,6 +71,10 @@ const SECTIONS: { title: string; items: Item[] }[] = [
         a: "Pick \"Other\" in the list and type its name. The list is a fixed set of Singapore banks, digital banks, brokerages, robo-advisors, crypto exchanges, cards and loans.",
       },
       {
+        q: "Can I see the intro again?",
+        a: "Yes. Click the finfin logo at the top left. The intro shows by itself only the first time you open finfin on a device. finfin remembers that in your browser's storage, separate from your financial data, so deleting your data doesn't bring it back.",
+      },
+      {
         q: "Is CPF supported?",
         a: "Not yet. It may be added later as an optional account type that you type in yourself.",
       },

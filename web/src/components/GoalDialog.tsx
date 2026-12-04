@@ -113,7 +113,7 @@ export default function GoalDialog({
                   return (
                     <li key={id} className="flex items-center gap-3 px-3 py-2 text-sm">
                       <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-                        <input type="checkbox" className="h-4 w-4 shrink-0 accent-emerald-600" checked={on} onChange={() => (on ? untick(id) : tick(id))} />
+                        <input type="checkbox" className="h-4 w-4 shrink-0 accent-indigo-600" checked={on} onChange={() => (on ? untick(id) : tick(id))} />
                         <span className="min-w-0">
                           <span className="block truncate">{a.name}</span>
                           {used > 0 && <span className="block text-xs text-slate-500">{used}% used by other goals</span>}

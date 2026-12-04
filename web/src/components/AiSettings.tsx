@@ -12,7 +12,7 @@ export default function AiSettings({ ai }: { ai: Ai }) {
       <label className={`mt-3 flex items-start gap-3 text-sm ${available ? "cursor-pointer" : "opacity-60"}`}>
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4 accent-emerald-600"
+          className="mt-0.5 h-4 w-4 accent-indigo-600"
           checked={ai.enabled && available}
           disabled={!available}
           onChange={(e) => db.settings.put({ key: "ai", value: { enabled: e.target.checked } satisfies Ai })}

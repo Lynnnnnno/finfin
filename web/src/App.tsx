@@ -76,7 +76,7 @@ export default function App() {
   return (
     <div className="mx-auto min-h-screen max-w-2xl px-4 pb-16">
       <header className="flex flex-wrap items-center justify-between gap-3 py-5">
-        <a href="#" className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" title="Back to the intro">
+        <a href="#intro" className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" title="Replay the intro">
           <LogoMark size={26} />
           <h1 className="text-xl font-bold tracking-tight">finfin</h1>
         </a>

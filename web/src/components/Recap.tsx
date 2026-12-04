@@ -45,7 +45,7 @@ function UnusualCard({ move }: { move: Mover & { snapshotId: number; note?: stri
           setSaved(false);
         }}
         placeholder="e.g. Bonus, paid for a trip, moved money to another account"
-        className="mt-2 w-full rounded-lg border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        className="mt-2 w-full rounded-lg border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
       />
       <div className="mt-2 flex items-center justify-between">
         <span className="text-xs text-slate-500">Saved as a note on this month. It stays on your device.</span>
@@ -190,8 +190,8 @@ export default function Recap({
         </Card>
       )}
 
-      <Card className="bg-emerald-50/60 ring-emerald-200">
-        <h3 className="mb-1 text-sm font-semibold text-emerald-900">One suggestion</h3>
+      <Card className="bg-indigo-50/60 ring-indigo-200">
+        <h3 className="mb-1 text-sm font-semibold text-indigo-900">One suggestion</h3>
         <p className="text-sm leading-relaxed text-slate-800">{useAi ? ai.suggestion : suggestionText(r)}</p>
         <p className="mt-2 text-xs text-slate-500">{ADVICE_FOOTER}</p>
       </Card>

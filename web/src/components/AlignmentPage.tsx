@@ -23,7 +23,7 @@ function ShareInput({ value, label, onCommit }: { value: number; label: string; 
         aria-label={label}
         inputMode="numeric"
         placeholder="–"
-        className="w-12 rounded-md border-0 bg-white px-1.5 py-1 text-right text-sm tabular-nums ring-1 ring-slate-300 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        className="w-12 rounded-md border-0 bg-white px-1.5 py-1 text-right text-sm tabular-nums ring-1 ring-slate-300 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         value={draft}
         onChange={(e) => {
           const d = e.target.value.replace(/\D/g, "").slice(0, 3);
@@ -151,7 +151,7 @@ export default function AlignmentPage({
                     <td className="py-2 pl-3 text-right text-xs">
                       <Assigned row={r} />
                       {r.shares.size >= 2 && r.total !== 100 && (
-                        <button type="button" className="mt-0.5 block w-full text-right font-medium text-emerald-700 underline" onClick={() => fixEvenly(r.account.id!)}>
+                        <button type="button" className="mt-0.5 block w-full text-right font-medium text-indigo-700 underline" onClick={() => fixEvenly(r.account.id!)}>
                           Split evenly
                         </button>
                       )}
