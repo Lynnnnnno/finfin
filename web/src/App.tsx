@@ -5,6 +5,7 @@ import AddAccountDialog from "./components/AddAccountDialog";
 import CheckInForm, { MonthPicker } from "./components/CheckInForm";
 import Dashboard from "./components/Dashboard";
 import Faq from "./components/Faq";
+import LogoMark from "./components/LogoMark";
 import Recap from "./components/Recap";
 import GoalsPage, { type GoalsView } from "./components/GoalsPage";
 import { Button, Card } from "./components/ui";
@@ -75,14 +76,17 @@ export default function App() {
   return (
     <div className="mx-auto min-h-screen max-w-2xl px-4 pb-16">
       <header className="flex flex-wrap items-center justify-between gap-3 py-5">
-        <h1 className="text-xl font-bold tracking-tight">finfin</h1>
-        <nav className="flex gap-1 rounded-xl bg-slate-200/60 p-1" aria-label="Sections">
+        <a href="#" className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" title="Back to the intro">
+          <LogoMark size={26} />
+          <h1 className="text-xl font-bold tracking-tight">finfin</h1>
+        </a>
+        <nav className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-200/60 p-1" aria-label="Sections">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
               aria-current={tab === t.id ? "page" : undefined}
-              className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:px-3 ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:px-3 ${
                 tab === t.id ? "bg-white shadow-sm" : "text-slate-600 hover:text-slate-900"
               }`}
             >
