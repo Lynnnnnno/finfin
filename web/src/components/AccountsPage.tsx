@@ -8,9 +8,13 @@ export default function AccountsPage({ accounts }: { accounts: Account[] }) {
 
   async function remove(a: Account) {
     if (!confirm(`Remove ${a.name}? Its saved balances will be deleted too.`)) return;
-    await db.transaction("rw", db.accounts, db.snapshots, async () => {
+    await db.transaction("rw", db.accounts, db.snapshots, db.goals, async () => {
       await db.snapshots.where("accountId").equals(a.id!).delete();
       await db.accounts.delete(a.id!);
+      // a removed account stops counting toward any goal
+      for (const g of await db.goals.toArray()) {
+        if (g.accountIds.includes(a.id!)) await db.goals.update(g.id!, { accountIds: g.accountIds.filter((x) => x !== a.id) });
+      }
     });
   }
 

@@ -147,7 +147,7 @@ finfin is local-first: user data lives only on the user's device, or in storage 
 - **Delete everything:** one button clears all local data.
 - **CPF:** not supported in v1. If it is added later as an optional account type, it will be manual balance entry only: finfin will never connect to CPF or track contributions, because CPF data is sensitive and finfin cannot check it.
 
-The privacy promise shown in the app: "finfin never stores your data. It lives on your device or in your own Google Drive."
+The privacy promise, shown in the app's FAQ (not in the page header): "finfin never stores your data. It lives on your device or in your own Google Drive." The FAQ also holds the other explanations (how goals are judged, how skipped months work, what the AI sees) so the main screens stay uncluttered. It must only describe features that exist.
 
 ## 9. AI design and guardrails
 
@@ -220,6 +220,7 @@ v1 balances are in SGD. A non-SGD account needs an exchange rate, which arrives 
 
 - [x] **Goal accounts:** the user chooses which accounts count toward each goal, since it depends on the goal. CPF is out of v1; see section 8.
 - [x] **Late check-ins:** only what the user enters is saved. A skipped month stays empty and there is no reminder to catch up. Bank statements show spending, not the remaining balance, so finfin can't fill the gap. Consequences: the trend line joins the months that exist, "change" compares with the last entered month and says which month that was (e.g. "vs Aug"), and goal projections use real dates between entries.
+- [x] **On track, ahead or behind:** worked out in code, never by the LLM. Needed per month = (target − current progress) ÷ months from the latest entered month to the target month. Pace = average monthly change over the last 6 months of check-ins. Pace at or above needed is on track, at or above 1.2× needed is ahead, and below needed is behind. It needs two check-ins to judge the pace. A goal also shows reached, past its date, or no balances yet. Progress is the combined latest balance of the accounts the user ticked for that goal.
 - [x] **Unusual move:** the "What happened?" prompt appears only when both are true: the account's move is over the percentage threshold and over the dollar threshold. Defaults are 10% and $500, and the user can change both in settings. The answer is stored as a note on that snapshot.
 
 ### Still open

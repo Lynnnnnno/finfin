@@ -1,0 +1,110 @@
+import { Card } from "./ui";
+
+interface Item {
+  q: string;
+  a: string;
+}
+
+const SECTIONS: { title: string; items: Item[] }[] = [
+  {
+    title: "Your data and privacy",
+    items: [
+      {
+        q: "Where is my data stored?",
+        a: "Only in this browser, on this device. finfin has no accounts and no server database, and nothing you enter is sent anywhere. finfin never stores your data: it lives on your device.",
+      },
+      {
+        q: "Does finfin connect to my bank?",
+        a: "No. You type in your balances yourself once a month. finfin never asks for bank logins, account numbers or statements.",
+      },
+      {
+        q: "What if I clear my browser data or switch devices?",
+        a: "Your data is lost, because it only exists in this browser. Keep a backup before clearing site data. Encrypted backup and restore are planned but are not in this version yet.",
+      },
+      {
+        q: "Will AI see my numbers?",
+        a: "There are no AI features in this version. When they arrive they will be optional, with a switch to turn all AI off. They are planned to see only account labels and amounts, never names or account numbers.",
+      },
+      {
+        q: "How do I delete everything?",
+        a: "For now, remove your accounts on the Accounts tab, or clear this site's data in your browser settings. A single \"delete everything\" button is planned.",
+      },
+    ],
+  },
+  {
+    title: "Using finfin",
+    items: [
+      {
+        q: "What is net worth?",
+        a: "Everything you own minus everything you owe. Bank balances, investments and other assets are added up. Credit cards and loans are subtracted.",
+      },
+      {
+        q: "Why do I enter cards and loans as a positive number?",
+        a: "You type the amount you owe, for example 500 if you owe $500. finfin counts it as negative for you.",
+      },
+      {
+        q: "What can I type in an amount box?",
+        a: "Digits and up to two decimal places, such as 1200 or 1200.50. Symbols, commas and letters are removed as you type.",
+      },
+      {
+        q: "Do I have to check in every month?",
+        a: "No. If you skip a month it stays empty and finfin doesn't fill it in. Changes are compared with the last month you did enter, and the dashboard says which month that was.",
+      },
+      {
+        q: "Why is every account in the monthly form?",
+        a: "So you never add the same account twice. Each box starts with that account's last amount, and you only change what moved. Leave a box empty to skip that account for the month.",
+      },
+      {
+        q: "My bank isn't in the list.",
+        a: "Pick \"Other\" in the list and type its name. The list is a fixed set of Singapore banks, digital banks, brokerages, robo-advisors, crypto exchanges, cards and loans.",
+      },
+      {
+        q: "Is CPF supported?",
+        a: "Not yet. It may be added later as an optional account type that you type in yourself.",
+      },
+    ],
+  },
+  {
+    title: "Goals",
+    items: [
+      {
+        q: "Which accounts count toward a goal?",
+        a: "The ones you tick, for each goal. Progress is the combined latest balance of those accounts.",
+      },
+      {
+        q: "How does finfin decide if I'm on track?",
+        a: "It works out how much you need to add each month to reach the target by your date, and compares that with your recent pace: the average monthly change over your last six months of check-ins. Pace at or above what's needed is on track, 20% or more above it is ahead, and below it is behind. It needs two check-ins to judge the pace. These are plain calculations, not AI guesses.",
+      },
+      {
+        q: "Is this financial advice?",
+        a: "No. finfin shows your own numbers and simple projections. It is general information, not financial advice.",
+      },
+    ],
+  },
+];
+
+export default function Faq() {
+  return (
+    <div className="space-y-4">
+      <h2 className="text-base font-semibold">FAQ</h2>
+      {SECTIONS.map((s) => (
+        <Card key={s.title}>
+          <h3 className="mb-1 text-sm font-semibold text-slate-500">{s.title}</h3>
+          <div className="divide-y divide-slate-100">
+            {s.items.map((i) => (
+              <details key={i.q} className="group py-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">
+                  {i.q}
+                  <span className="text-slate-400 transition-transform group-open:rotate-90" aria-hidden>
+                    ▸
+                  </span>
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{i.a}</p>
+              </details>
+            ))}
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}

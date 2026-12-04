@@ -11,12 +11,14 @@ export default function CheckInForm({
   accounts,
   snapshots,
   seed,
+  onViewDashboard,
 }: {
   month: string;
   accounts: Account[];
   snapshots: Snapshot[];
   /** an account (and balance) just added from the welcome screen */
   seed?: { accountId: number; amount: string } | null;
+  onViewDashboard?: () => void;
 }) {
   // Every account is always in the form. This holds what is typed in each box.
   const [amounts, setAmounts] = useState<Record<number, string>>(() => {
@@ -149,6 +151,11 @@ export default function CheckInForm({
         <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           Saved {monthLabel(month)} · net worth {formatSGD(saved.total)} · took {formatDuration(saved.sec)}
           {saved.sec < 120 ? " ✓ under 2 minutes" : ""}
+          {onViewDashboard && (
+            <button type="button" className="ml-2 font-medium underline" onClick={onViewDashboard}>
+              See dashboard →
+            </button>
+          )}
         </p>
       )}
 

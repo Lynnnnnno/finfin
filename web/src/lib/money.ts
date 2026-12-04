@@ -27,6 +27,20 @@ export function formatSGD(n: number): string {
   return sgd.format(n);
 }
 
+/** Whole dollars, for headline figures. */
+const sgdWhole = new Intl.NumberFormat("en-SG", { style: "currency", currency: "SGD", maximumFractionDigits: 0 });
+export function formatSGDWhole(n: number): string {
+  return sgdWhole.format(n);
+}
+
+/** Axis ticks: in full under 10,000, compact above ("12K"). */
+export function formatAxis(n: number): string {
+  const abs = Math.abs(n);
+  if (abs < 10000) return n.toLocaleString("en-SG", { maximumFractionDigits: 0 });
+  if (abs < 1_000_000) return `${+(n / 1000).toFixed(1)}K`;
+  return `${+(n / 1_000_000).toFixed(2)}M`;
+}
+
 export function formatDuration(sec: number): string {
   const s = Math.round(sec);
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;

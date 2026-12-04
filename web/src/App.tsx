@@ -3,20 +3,24 @@ import { useLiveQuery } from "dexie-react-hooks";
 import AccountsPage from "./components/AccountsPage";
 import AddAccountDialog from "./components/AddAccountDialog";
 import CheckInForm, { MonthPicker } from "./components/CheckInForm";
-import HistoryPage from "./components/HistoryPage";
+import Dashboard from "./components/Dashboard";
+import Faq from "./components/Faq";
+import GoalsPage from "./components/GoalsPage";
 import { Button, Card } from "./components/ui";
 import { db } from "./lib/db";
 import { currentMonth } from "./lib/months";
 
-type Tab = "checkin" | "history" | "accounts";
+type Tab = "dashboard" | "checkin" | "goals" | "accounts" | "faq";
 const TABS: { id: Tab; label: string }[] = [
+  { id: "dashboard", label: "Dashboard" },
   { id: "checkin", label: "Check-in" },
-  { id: "history", label: "History" },
+  { id: "goals", label: "Goals" },
   { id: "accounts", label: "Accounts" },
+  { id: "faq", label: "FAQ" },
 ];
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("checkin");
+  const [chosenTab, setTab] = useState<Tab | null>(null);
   const [month, setMonth] = useState(currentMonth());
   const [adding, setAdding] = useState(false);
   const [seed, setSeed] = useState<{ accountId: number; amount: string } | null>(null);
@@ -24,20 +28,22 @@ export default function App() {
   const accounts = useLiveQuery(() => db.accounts.orderBy("id").toArray());
   const snapshots = useLiveQuery(() => db.snapshots.toArray());
   const logs = useLiveQuery(() => db.checkins.toArray());
-  const ready = accounts && snapshots && logs;
+  const goals = useLiveQuery(() => db.goals.orderBy("id").toArray());
+  const ready = accounts && snapshots && logs && goals;
+
+  // Until the person picks a tab: the dashboard if they have data, otherwise the check-in.
+  const tab: Tab = chosenTab ?? (snapshots && snapshots.length > 0 ? "dashboard" : "checkin");
 
   return (
     <div className="mx-auto min-h-screen max-w-2xl px-4 pb-16">
-      <header className="flex items-center justify-between py-5">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight">finfin</h1>
-          <p className="text-xs text-slate-500">Your data stays on this device.</p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-3 py-5">
+        <h1 className="text-xl font-bold tracking-tight">finfin</h1>
         <nav className="flex gap-1 rounded-xl bg-slate-200/60 p-1" aria-label="Sections">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
+              aria-current={tab === t.id ? "page" : undefined}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 tab === t.id ? "bg-white shadow-sm" : "text-slate-600 hover:text-slate-900"
               }`}
@@ -50,7 +56,8 @@ export default function App() {
 
       {ready && (
         <>
-          {/* Kept mounted (just hidden) so unsaved rows survive a visit to another tab */}
+          {tab === "dashboard" && <Dashboard accounts={accounts} snapshots={snapshots} logs={logs} onCheckIn={() => setTab("checkin")} />}
+          {/* Kept mounted (just hidden) so unsaved amounts survive a visit to another tab */}
           <div hidden={tab !== "checkin"}>
             {accounts.length === 0 ? (
               <Card className="text-center">
@@ -80,12 +87,20 @@ export default function App() {
                     setMonth(m);
                   }}
                 />
-                <CheckInForm key={`${month}-${seed?.accountId ?? ""}`} month={month} accounts={accounts} snapshots={snapshots} seed={seed} />
+                <CheckInForm
+                  key={`${month}-${seed?.accountId ?? ""}`}
+                  month={month}
+                  accounts={accounts}
+                  snapshots={snapshots}
+                  seed={seed}
+                  onViewDashboard={() => setTab("dashboard")}
+                />
               </>
             )}
           </div>
-          {tab === "history" && <HistoryPage snapshots={snapshots} logs={logs} />}
+          {tab === "goals" && <GoalsPage accounts={accounts} snapshots={snapshots} goals={goals} />}
           {tab === "accounts" && <AccountsPage accounts={accounts} />}
+          {tab === "faq" && <Faq />}
         </>
       )}
     </div>

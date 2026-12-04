@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { AssetClass, Kind } from "./catalogue";
+import type { Goal } from "./goals";
 
 export interface Account {
   id?: number;
@@ -37,6 +38,7 @@ class FinfinDB extends Dexie {
   accounts!: Table<Account, number>;
   snapshots!: Table<Snapshot, number>;
   checkins!: Table<CheckInLog, number>;
+  goals!: Table<Goal, number>;
 
   constructor() {
     super("finfin");
@@ -45,6 +47,7 @@ class FinfinDB extends Dexie {
       snapshots: "++id, month, accountId, &[month+accountId]",
       checkins: "++id, &month",
     });
+    this.version(2).stores({ goals: "++id" });
   }
 }
 
