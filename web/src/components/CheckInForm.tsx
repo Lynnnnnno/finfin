@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { initialAmounts, lastEntered, netWorth, toBalance } from "../lib/checkin";
 import { db, type Account, type Snapshot } from "../lib/db";
 import { currentMonth, monthLabel } from "../lib/months";
-import { formatDuration, formatSGD, parseAmount, sanitizeAmount } from "../lib/money";
+import { formatSGD, parseAmount, sanitizeAmount } from "../lib/money";
 import AddAccountDialog from "./AddAccountDialog";
 import { Button, Card, Input } from "./ui";
 
@@ -11,14 +11,15 @@ export default function CheckInForm({
   accounts,
   snapshots,
   seed,
-  onViewDashboard,
+  onSaved,
 }: {
   month: string;
   accounts: Account[];
   snapshots: Snapshot[];
   /** an account (and balance) just added from the welcome screen */
   seed?: { accountId: number; amount: string } | null;
-  onViewDashboard?: () => void;
+  /** called after a successful save, so the app can show the recap */
+  onSaved?: (month: string) => void;
 }) {
   // Every account is always in the form. This holds what is typed in each box.
   const [amounts, setAmounts] = useState<Record<number, string>>(() => {
@@ -28,7 +29,6 @@ export default function CheckInForm({
   });
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState<{ total: number; sec: number } | null>(null);
   const startedAt = useRef(Date.now()); // the form is remounted per month, so this times one check-in
   const formRef = useRef<HTMLFormElement>(null);
   const saveRef = useRef<HTMLButtonElement>(null);
@@ -37,7 +37,6 @@ export default function CheckInForm({
 
   const value = (a: Account) => amounts[a.id!] ?? "";
   const setAmount = (id: number, v: string) => {
-    setSaved(null);
     setAmounts((m) => ({ ...m, [id]: sanitizeAmount(v) }));
   };
 
@@ -82,7 +81,7 @@ export default function CheckInForm({
       const log = await db.checkins.where("month").equals(month).first();
       await db.checkins.put({ ...log, month, durationSec: sec, savedAt: Date.now() });
     });
-    setSaved({ total: netWorth(toSave.map((s) => s.balance)), sec });
+    onSaved?.(month);
   }
 
   return (
@@ -147,18 +146,6 @@ export default function CheckInForm({
       </form>
 
       {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
-      {saved && (
-        <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          Saved {monthLabel(month)} · net worth {formatSGD(saved.total)} · took {formatDuration(saved.sec)}
-          {saved.sec < 120 ? " ✓ under 2 minutes" : ""}
-          {onViewDashboard && (
-            <button type="button" className="ml-2 font-medium underline" onClick={onViewDashboard}>
-              See dashboard →
-            </button>
-          )}
-        </p>
-      )}
-
       {adding && (
         <AddAccountDialog
           onClose={() => setAdding(false)}

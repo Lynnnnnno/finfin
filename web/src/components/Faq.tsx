@@ -65,6 +65,23 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     ],
   },
   {
+    title: "Recap",
+    items: [
+      {
+        q: "What is the recap?",
+        a: "A short summary after each check-in: what changed since the last month you entered, your biggest mover, how each goal is doing, and one suggestion. Every number in it is calculated by finfin from your own balances.",
+      },
+      {
+        q: "Why does finfin ask \"What happened?\"",
+        a: "When an account moves by more than both limits in a month, it asks so you can leave yourself a note. The default limits are 10% and $500, and you can change them on the Accounts tab. Your note is saved on this device and appears in that account's history.",
+      },
+      {
+        q: "Why does the recap say an account wasn't entered?",
+        a: "If you entered an account last time but left it blank this month, your net worth can look lower than it really is. The recap points that out so you can go back and fill it in.",
+      },
+    ],
+  },
+  {
     title: "Goals",
     items: [
       {

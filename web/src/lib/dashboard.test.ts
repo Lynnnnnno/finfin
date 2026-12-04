@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accountHistory, breakdownForMonth, changeVsPrevious, netWorthSeries } from "./dashboard";
 import { goalSeries, goalStatus } from "./goals";
-import { addMonths, monthsBetween } from "./months";
+import { addMonths, monthLabel, monthsBetween, shortMonthLabel } from "./months";
 import type { Account, Snapshot } from "./db";
 
 const acc = (id: number, kind: "asset" | "liability", cls: "cash" | "invested" | "other" = "cash"): Account => ({
@@ -17,6 +17,10 @@ const snaps = [
 ];
 
 describe("months", () => {
+  it("names months the same way everywhere", () => {
+    expect(monthLabel("2026-09")).toBe("Sep 2026");
+    expect(shortMonthLabel("2026-09")).toBe("Sep 26");
+  });
   it("measures gaps and adds months across years", () => {
     expect(monthsBetween("2026-09", "2026-11")).toBe(2);
     expect(monthsBetween("2026-11", "2027-02")).toBe(3);

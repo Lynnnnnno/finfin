@@ -26,6 +26,12 @@ export interface Snapshot {
   note?: string;
 }
 
+/** Simple key-value settings, kept on this device. */
+export interface Setting {
+  key: string;
+  value: unknown;
+}
+
 /** How long each check-in took, stored locally to measure the 2-minute target. */
 export interface CheckInLog {
   id?: number;
@@ -39,6 +45,7 @@ class FinfinDB extends Dexie {
   snapshots!: Table<Snapshot, number>;
   checkins!: Table<CheckInLog, number>;
   goals!: Table<Goal, number>;
+  settings!: Table<Setting, string>;
 
   constructor() {
     super("finfin");
@@ -60,6 +67,7 @@ class FinfinDB extends Dexie {
             delete g.accountIds;
           }),
       );
+    this.version(4).stores({ settings: "key" });
   }
 }
 

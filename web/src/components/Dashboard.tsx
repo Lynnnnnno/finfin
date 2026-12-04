@@ -289,7 +289,10 @@ function AccountRow({ account, snapshots }: { account: Account; snapshots: Snaps
           <tbody className="divide-y divide-slate-100">
             {[...history].reverse().map((h) => (
               <tr key={h.month}>
-                <td className="py-1">{monthLabel(h.month)}</td>
+                <td className="py-1">
+                  {monthLabel(h.month)}
+                  {h.note && <div className="text-xs italic text-slate-500">“{h.note}”</div>}
+                </td>
                 <td className="py-1 text-right tabular-nums">{formatSGD(Math.abs(h.balance))}</td>
                 <td className="py-1 text-right text-xs tabular-nums">{h.change === null ? "–" : <DeltaText change={h.change} liability={liability} />}</td>
               </tr>

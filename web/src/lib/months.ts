@@ -2,9 +2,11 @@ export function currentMonth(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
+const NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 export function monthLabel(month: string): string {
   const [y, m] = month.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-SG", { month: "short", year: "numeric" });
+  return `${NAMES[m - 1]} ${y}`;
 }
 
 /** A month as a whole number (months since year 0), so gaps between months can be measured. */
@@ -29,5 +31,5 @@ export function addMonths(month: string, n: number): string {
 /** "Oct 26" for chart axes. */
 export function shortMonthLabel(month: string): string {
   const [y, m] = month.split("-").map(Number);
-  return `${new Date(y, m - 1, 1).toLocaleDateString("en-SG", { month: "short" })} ${String(y).slice(2)}`;
+  return `${NAMES[m - 1]} ${String(y).slice(2)}`;
 }

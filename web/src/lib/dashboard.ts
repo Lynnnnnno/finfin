@@ -73,11 +73,12 @@ export interface HistoryRow {
   month: string;
   balance: number; // signed: liabilities negative
   change: number | null; // vs the previous entered month
+  note?: string; // what the person said happened, if asked
 }
 
 export function accountHistory(accountId: number, snapshots: Snapshot[]): HistoryRow[] {
   const rows = snapshots
     .filter((s) => s.accountId === accountId)
     .sort((a, b) => a.month.localeCompare(b.month));
-  return rows.map((r, i) => ({ month: r.month, balance: r.balance, change: i === 0 ? null : r.balance - rows[i - 1].balance }));
+  return rows.map((r, i) => ({ month: r.month, balance: r.balance, change: i === 0 ? null : r.balance - rows[i - 1].balance, note: r.note }));
 }

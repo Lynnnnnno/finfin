@@ -5,15 +5,18 @@ import AddAccountDialog from "./components/AddAccountDialog";
 import CheckInForm, { MonthPicker } from "./components/CheckInForm";
 import Dashboard from "./components/Dashboard";
 import Faq from "./components/Faq";
+import Recap from "./components/Recap";
 import GoalsPage, { type GoalsView } from "./components/GoalsPage";
 import { Button, Card } from "./components/ui";
 import { db } from "./lib/db";
 import { currentMonth } from "./lib/months";
+import { readThresholds } from "./lib/settings";
 
-type Tab = "dashboard" | "checkin" | "goals" | "accounts" | "faq";
+type Tab = "dashboard" | "checkin" | "recap" | "goals" | "accounts" | "faq";
 const TABS: { id: Tab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
   { id: "checkin", label: "Check-in" },
+  { id: "recap", label: "Recap" },
   { id: "goals", label: "Goals" },
   { id: "accounts", label: "Accounts" },
   { id: "faq", label: "FAQ" },
@@ -22,6 +25,7 @@ const TABS: { id: Tab; label: string }[] = [
 export default function App() {
   const [chosenTab, setTab] = useState<Tab | null>(null);
   const [month, setMonth] = useState(currentMonth());
+  const [recapMonth, setRecapMonth] = useState<string | null>(null);
   const [goalsView, setGoalsView] = useState<GoalsView>("goals");
   const [adding, setAdding] = useState(false);
   const [seed, setSeed] = useState<{ accountId: number; amount: string } | null>(null);
@@ -30,7 +34,9 @@ export default function App() {
   const snapshots = useLiveQuery(() => db.snapshots.toArray());
   const logs = useLiveQuery(() => db.checkins.toArray());
   const goals = useLiveQuery(() => db.goals.orderBy("id").toArray());
-  const ready = accounts && snapshots && logs && goals;
+  const settings = useLiveQuery(() => db.settings.toArray());
+  const ready = accounts && snapshots && logs && goals && settings;
+  const thresholds = readThresholds(settings?.find((s) => s.key === "thresholds")?.value);
 
   // Until the person picks a tab: the dashboard if they have data, otherwise the check-in.
   const tab: Tab = chosenTab ?? (snapshots && snapshots.length > 0 ? "dashboard" : "checkin");
@@ -45,7 +51,7 @@ export default function App() {
               key={t.id}
               onClick={() => setTab(t.id)}
               aria-current={tab === t.id ? "page" : undefined}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:px-3 ${
                 tab === t.id ? "bg-white shadow-sm" : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -106,13 +112,28 @@ export default function App() {
                   accounts={accounts}
                   snapshots={snapshots}
                   seed={seed}
-                  onViewDashboard={() => setTab("dashboard")}
+                  onSaved={(m) => {
+                    setRecapMonth(m);
+                    setTab("recap");
+                  }}
                 />
               </>
             )}
           </div>
+          {tab === "recap" && (
+            <Recap
+              accounts={accounts}
+              snapshots={snapshots}
+              goals={goals}
+              logs={logs}
+              thresholds={thresholds}
+              month={recapMonth}
+              onMonth={setRecapMonth}
+              onCheckIn={() => setTab("checkin")}
+            />
+          )}
           {tab === "goals" && <GoalsPage accounts={accounts} snapshots={snapshots} goals={goals} view={goalsView} onView={setGoalsView} />}
-          {tab === "accounts" && <AccountsPage accounts={accounts} />}
+          {tab === "accounts" && <AccountsPage accounts={accounts} thresholds={thresholds} />}
           {tab === "faq" && <Faq />}
         </>
       )}
