@@ -1,0 +1,12 @@
+{
+  "rule": "benchmarks",
+  "effective_from": "2026-12-29",
+  "source_url": null,
+  "last_checked": "2026-12-29",
+  "verified": false,
+  "note": "PLACEHOLDER values. The PRD (section 12) still has to choose a cited Singapore source for these. Do not present them as official until verified.",
+  "emergencyFundMonths": { "min": 3, "target": 6 },
+  "savingsRatePct": { "target": 20 },
+  "cashShareMax": 0.5,
+  "holdingShareMax": 0.4
+}
