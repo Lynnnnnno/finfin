@@ -1,30 +1,28 @@
 # finfin — PRD
 
-finfin is a monthly net-worth check-in for young Singaporeans. You enter your balances once a month in under 2 minutes, and AI tells you whether you're on track for your goals. finfin never stores your data, and investment tracking comes next.
+finfin is an on-demand money check-up for young Singaporeans. Open it whenever you want to know your net worth or whether you're on track for a goal. Type in your numbers in about a minute, and get a full picture built on live Singapore data: rates, COE premiums and BTO rules. Nothing is saved anywhere.
 
-> **Note:** "finfin" is the app's name for now.
->
-> **Revision:** this version replaces the earlier statement-upload concept (DBS/OCBC CSV import, transaction categorisation, budgets). That version is in git history.
+> **Revision 4 (this version):** finfin is repositioned from a stateless check-up on the user's own numbers to an on-demand check-up built on **live Singapore data** (savings and T-bill/SSB rates, COE premiums, BTO and CPF rules). It adds one-line AI entry, goal planners (BTO, car, emergency fund, custom, "something to buy"), a "where your cash should sit" comparison, a rules engine, a scheduled data pipeline, and bookmark links as the optional way to come back. Earlier versions (statement upload, monthly check-in with local storage, one-time stateless check-up) are in git history.
 
 ## 1. Overview and problem
 
-People starting to manage their money don't need every transaction. They need to know once a month whether they're getting closer to their goals. Spreadsheet net-worth templates do this, but they're manual, give no insight and stop at cash. finfin keeps the monthly habit, makes entering numbers quick with a fixed list of Singapore accounts, explains what changed, and grows into investment tracking.
+Young Singaporeans ask the same few money questions: how much am I worth, am I on track for a BTO or a car, and is my cash in the right place. Today they need a spreadsheet for the first, HDB and CPF calculators for the second, and comparison sites for the third. ChatGPT can't answer these reliably either, because it doesn't know today's rates or this year's rules. finfin answers all three on one screen, on demand.
 
 The problem:
 
-- **Tracking every expense is too much work.** Most beginners give up on expense trackers because logging every transaction is tedious.
-- **Money is scattered.** Bank accounts, SRS, T-bills and SSBs, robo-advisors and brokerages each show their own number, and nothing adds them up.
-- **Numbers without meaning.** Even people who track their net worth can't easily tell whether they're on pace for a goal, or why this month went down.
-- **Privacy fear.** Many people won't connect bank accounts or upload statements to an unknown app.
+- **Scattered:** bank accounts, CPF, T-bills/SSBs and investments each show their own number, and nothing adds them up.
+- **Rules are hard:** BTO grants, income ceilings, CPF usage and COE premiums change every year and interact with each other.
+- **Rates move:** the best place for idle cash changes every few weeks, and most people never check.
+- **Trackers fail:** monthly logging apps need discipline and store your data. People want an answer when they ask, not a chore.
 
-## 2. Goals and success metrics
+## 2. Goals, metrics and target users
 
 ### Goals
 
-1. A monthly check-in that takes under 2 minutes.
-2. One number for total net worth across every account and asset.
-3. Users always know whether each goal is on track, and why things changed.
-4. Nothing is stored on finfin's servers.
+1. Typing numbers in to seeing the full picture takes under 90 seconds.
+2. One screen covers net worth, every goal, where cash should sit, and risk flags.
+3. Every rate, premium and rule shown is current and cites its source and a last-updated date.
+4. Nothing is stored on finfin's servers, and nothing is stored on the device unless the user asks.
 
 ### Success metrics
 
@@ -32,217 +30,236 @@ The targets below are proposals, to be confirmed after the first round of user t
 
 | Metric | Proposed target | How it's measured |
 | --- | --- | --- |
-| Time to complete a monthly check-in | < 2 minutes | Timed in the app (stored locally) and in user testing |
-| Accounts found in the list, without using "Other" | ≥ 90% of accounts | Counted locally during user testing |
-| Monthly recap numbers correct | 100% | Recap figures checked against the calculated values |
-| Testers who say they'd check in again next month | ≥ 70% | Post-test survey |
-| Testers who can say whether they're on track for their goal | ≥ 80% | Post-test question |
+| Typing in numbers to seeing results | < 90 seconds | Timed in user testing |
+| Data freshness | Rates ≤ 7 days old; COE equal to the latest bidding exercise | Data job logs plus the timestamp shown in the app |
+| Rules accuracy | 100% match on 30 test cases | Grant and eligibility test cases checked against official HDB and CPF calculators |
+| One-line entry parsed correctly | ≥ 95% of fields | Evaluation set of 100+ sample entries |
+| Testers who learn something actionable | ≥ 80% | Post-test question: "Name one thing you'll change" |
+| Testers who'd come back to check again | ≥ 70% | Post-test survey |
 
-## 3. Target users
+**Primary users:** Singaporeans aged 21–32, from final-year students to first-jobbers, with goals such as an emergency fund, a BTO flat, a car or a wedding.
 
-**Primary:** Singapore students with part-time income and fresh grads in their first jobs. They have little money to play with, a few accounts (a spending account, a savings account, maybe a robo-advisor), and a goal they care about, such as an emergency fund, a BTO downpayment, a car or a wedding.
+**Job to be done:** "When I wonder whether I'm doing okay with money, I want a straight answer with today's numbers, without signing up or logging anything."
 
-**Job to be done:** "Once a month, I want to see if I'm moving toward my goal and what to change, without logging every coffee."
+## 3. The check-up (v1)
 
-**Next:** young investors who hold a few stocks and ETFs and want one view across their bank accounts and investments.
+### What the user types in (about 60 seconds)
 
-## 4. Features — v1 (monthly check-in)
+- [ ] **Balances,** in one line ("DBS 4.2k, OCBC 12k, CPF OA 18.5k, T-bill 5k, owe 500 card") or with a form. AI turns the line into fields, and the user confirms them.
+- [ ] **Monthly take-home pay** and monthly spending, or just the amount saved per month.
+- [ ] **Age,** which is used for CPF rules and benchmarks.
+- [ ] **Goals:** pick a template (BTO, car, emergency fund, wedding, travel) or a custom one.
+- [ ] **Holdings (optional):** ticker and units for each stock or ETF.
 
-### Must-have
+### What the user gets (one screen)
 
-- [ ] **Intro page (home):** the home page is a short intro **shown once per device**, and the app lives at `#app`. After the first time (the scroll ends, or the user skips), returning visitors open straight into the app; the "seen" flag is kept in browser storage, separate from the app's data, so "Delete everything" does not bring the intro back. The logo in the app header replays it at `#intro`.
-  - *Look:* light and friendly. Warm cream with soft peach, lavender, sky and butter-yellow colour, white cards, and a multi-colour ring as the logo. The app's own accent (buttons, focus outlines) is indigo to match. Green is kept only where it means "good" (ahead or on track, upward changes, saved).
-  - *Motion:* calm, with no rotation, no sideways movement and no spiral line. Four cards are layered in front of the logo (what finfin is, one net worth number, goals, privacy). Scrolling zooms gently toward the logo: the card being read grows slightly and fades as you pass through it while the next comes up from behind in a soft crossfade, so the screen is never empty and never more than two cards are visible. After the last card the logo settles at the centre and grows until its hole fills the screen and the live app shows through it.
-  - *Rules:* a "Skip to the app" button is always there; a direct link to `#app` and a reload inside the app skip the intro; Back from the app returns to the top of the intro and never re-enters by itself; people who ask their device for reduced motion get the same words as a plain page with an "Open finfin" button. No animation library: the motion is a few tested formulas (`web/src/lib/zoom.ts`).
-- [ ] **Account setup:** the user adds accounts by choosing from a fixed list of Singapore accounts, not by typing names (list in [web/src/data/sg-accounts.json](../web/src/data/sg-accounts.json)). They pick a category, then an institution, then an account type, e.g. Banks → MariBank → Savings, or Brokerages → moomoo → Brokerage account.
-  - Categories: banks, digital banks and wallets (DBS, POSB, OCBC, UOB, Standard Chartered, Citibank, HSBC, Maybank, CIMB, RHB, Bank of China, ICBC, GXS Bank, MariBank, Trust Bank, Revolut, Wise, YouTrip, GrabPay); brokerages (moomoo, Tiger, Interactive Brokers, Webull, Saxo, FSMOne, POEMS, OCBC Securities, UOB Kay Hian, CGS International, DBS Vickers, Maybank Securities, Gotrade); robo-advisors (Syfe, StashAway, Endowus, AutoWealth, MoneyOwl, Kristal.AI); government securities (SSB, T-bills, SGS bonds); crypto; credit cards; loans; buy now pay later; other assets.
-  - Asset or liability, and cash, invested or other, are set automatically by the account type, so the user never tags them.
-  - Every category has an "Other" choice with a custom name, so nobody is stuck if their provider isn't listed. CPF is not in v1 (see "Later, optional" below).
-- [ ] **Monthly check-in:** a list of rows, each with an **account dropdown** (the user's own accounts, e.g. OCBC Savings) and an **amount** (e.g. OCBC, 1200; DBS, 3000). Rows start pre-filled with the most recent entered amounts, so the user only changes what moved, and "Add account" opens the setup picker without leaving the page. Liabilities (cards, loans) are entered as the amount owed and counted as negative. They can check in for the current month or fill in a past month. Only what the user enters is saved: a skipped month stays empty, with no filled-in values and no nagging.
-- [ ] **Net worth dashboard:**
-  - total net worth and the month-on-month change
-  - a trend line
-  - a breakdown by type (cash, invested, liabilities)
-  - each account's history
-- [ ] **Goals:** a name, target amount, target date, and which accounts count toward it, chosen by the user for each goal (e.g. "BTO downpayment — $30,000 by Dec 2028, counts OCBC + GXS"). A user can have several goals, and an account can feed more than one goal by giving each goal a percentage share of it (e.g. MariBank 60% to the emergency fund, 40% to a holiday). Progress is the sum of each chosen account's latest balance times its share. The app shows progress, the monthly amount needed and whether it's on track, ahead or behind.
-- [ ] **Goal alignment:** a page (under Goals) and a summary card on the dashboard. It shows a grid of accounts against goals with editable shares, how much of each account is not assigned to any goal, a warning if an account's shares add to more than 100% (the same money would count twice), and whether the goals can be funded together: the combined monthly amount all open goals need against the pace savings are currently growing at. "Split evenly" fixes an over-assigned account. New goals default to the share of an account that other goals have not used, and a goal cannot be saved if it takes an account over 100%.
-- [ ] **Monthly recap:** shown right after each check-in, and available for any past month. It covers what changed and by how much, the biggest mover, goal status and one suggestion. Every figure is calculated in code. It is built in two steps: a **template version** that assembles the text from the calculated numbers (always available, and the fallback if AI can't be reached), then an **AI version** that only rewrites the same numbers into friendlier prose.
-  - *What changed* is compared with the last month the user entered, and the recap says which month that was. If an account entered last time is missing this month, the recap warns that net worth may look lower than it is.
-  - *One suggestion* is chosen by rule, most important first: money counted toward more than one goal; all goals together needing more than the current pace; one goal behind pace (with the extra monthly amount that would fix it); a goal past its date; money not assigned to any goal; otherwise "keep going". With only one month of data it says to check in again, never "on track". Advice-style text ends with "General guidance, not financial advice."
-  - *Unusual moves:* if an account moves by more than both the percentage and the dollar threshold (defaults 10% and $500, editable on the Settings tab), the recap asks "What happened?" and saves the answer as a note on that account's snapshot for the month. Notes stay on the device and show in the account's history.
-  - *AI version (built):* opt-in, **off by default**, switched on under "AI summary" on the Settings tab (this is the local-only switch: off means nothing is ever sent). The template shows straight away and the AI text replaces it only if it arrives and passes the checks, so a check-in never waits for AI. The browser sends only already-formatted figures plus account and goal names (identifiers removed first), never the user's notes or other months. The server adds the AI key, asks Groq for JSON, checks every figure and for trading words, retries once with feedback, and otherwise returns an error so the app falls back to the template. It stores and logs nothing.
-  - *Number check:* every dollar amount and percentage in a recap text must match a value the code calculated. This is checked automatically, and the template recap is tested against it.
-- [ ] **Ask finfin:** questions about the user's own history, e.g. "How much has my cash grown since March?" or "When do I hit $50k at this pace?"
-- [ ] **Backup and restore:** (Settings tab) export one backup file protected by a passphrase, and import it on any device.
-  - *Encryption:* AES-256-GCM through the browser's Web Crypto API, with the key derived from the passphrase by PBKDF2-SHA256 at 600,000 iterations and a fresh random salt and IV for every file. The file header is authenticated, so editing it makes opening fail. The passphrase must be at least 8 characters and is typed twice. A forgotten passphrase cannot be recovered, and the screen says so.
-  - *What is in it:* accounts, balances and notes, check-in timings, goals and the recap thresholds. The AI switch and backup bookkeeping are left out, so a restore can never turn on sending data.
-  - *Restore:* the user picks the file and passphrase, sees a summary (date, accounts, months, goals) and what will be replaced, then confirms. It replaces what is on the device, all or nothing, and the file is checked completely (shapes, links between accounts, balances and goals) before anything is written. Merging is out of scope.
-  - *Reminders (decision on the open question):* after each check-in the recap offers "Back up now" until a backup newer than the latest data exists, and the Settings tab shows the date of the last backup and warns if it is over 30 days old. Sample data never triggers reminders.
-  - *Storage:* the app asks the browser to keep the data (`navigator.storage.persist`) once there is real data, and Settings says whether the browser agreed, because browsers can clear site data.
-- [ ] **Delete everything:** one button on the Settings tab, behind a confirmation, clears every table including settings.
-- [ ] **Sample data:** "Try with sample data" on the first screen (and in Settings) loads a fake profile (seven accounts, nine months ending in the current month, three goals that share an account, one unusual move with a note) so anyone can see the dashboard and recap without entering real numbers. It can only be loaded when the device has no data, shows a banner while active, and "Clear it and start my own" removes it. Used in Flow 1, demos and tests.
-- [ ] **Evaluation set and harness:** the recap-number check and the tool-selection test set are built alongside the features they test, not after (see section 9).
+- [ ] **Net worth now:** total, with a breakdown into cash, CPF, invested and debt. Investments are priced live, and US-dollar holdings are converted to SGD.
+- [ ] **Goal status** for each goal:
+  - the amount needed per month vs the amount saved now
+  - the date the goal will actually be reached
+  - on track, ahead or behind
+  - sliders for save more, change the target date, or change the target amount
+- [ ] **Where your cash should sit:** idle cash is compared with this week's best savings-account, T-bill, SSB and fixed-deposit rates.
+  - Shows the extra interest per year, e.g. "Moving $8k to the 6-month T-bill earns about $X more a year."
+  - Takes into account conditions the user meets, such as salary crediting or card spend.
+- [ ] **Benchmarks:** emergency fund in months of spending, savings rate, cash vs invested ratio, and how these compare with the thresholds in the rules file.
+- [ ] **Risk flags:** emergency fund too thin, one holding too large a share of investments, too much cash, high-interest debt.
+- [ ] **AI summary:** three specific next steps, built from the calculated numbers. Every figure is shown with its source.
+- [ ] **Download a one-page PDF** of the results.
 
-### Nice-to-have (v1.5)
+## 4. Goal planners
 
-- [ ] **What-if planner:** e.g. "If I save $300 more a month, when do I reach my goal?" This also enables the `what_if` tool in Ask finfin.
-- [ ] **Health checks:** how many months of expenses the emergency fund covers (the user enters monthly expenses once), cash vs invested ratio, and debt ratio.
-- [ ] **Monthly reminder:** a downloadable calendar (.ics) event that repeats each month.
-- [ ] **Milestones:** e.g. "You crossed $10k net worth!"
-- [ ] **CSV export:** net worth and per-account history as CSV, for the Power BI net-worth report.
-- [ ] Evaluation results published in the README.
-- [ ] **Later, optional: one-line AI entry.** Type or paste "DBS 4.2k, OCBC 12k, owe 500 on card" and AI fills the rows for the user to confirm. Dropped from v1 because dropdown rows are fast enough and need no AI. The evaluation set for it is already built and parked (see eval/README.md).
-- [ ] **Later, optional: CPF accounts (OA/SA/MA).** Turned on in settings, manual balance entry only. Goals can then count them, with a hint that CPF funds usually can't be withdrawn freely. The evaluation set already has CPF cases for this (see eval/README.md).
+Each planner turns a goal into a target amount, the money still needed and a date, using the rules file and live data.
 
-## 5. Features — v2 (investment tracking)
+### BTO flat
 
-- [ ] **Holdings:** the user enters ticker, units, average cost and currency for each stock or ETF. This covers SGX and US-listed holdings. Holdings belong to a brokerage account; once an account has holdings, its balance is calculated from them and is no longer typed in (avoids counting it twice).
-- [ ] **Live prices:** fetched from a free market-data API through the backend and cached. Values are converted to SGD at the latest exchange rate.
-- [ ] **Portfolio view:**
-  - total value, unrealised profit/loss, and return %
-  - allocation by asset class, region and currency
-- [ ] **Into net worth:** investment value flows into net worth automatically. Each check-in saves a snapshot of the portfolio value.
-- [ ] **Manual-value assets:** SRS, SSBs and robo-advisor balances stay as monthly entered values.
-- [ ] **AI portfolio recap:** what moved the portfolio this month and concentration warnings (e.g. "one stock is 40% of your portfolio"). It describes facts only and never recommends buying or selling.
-- [ ] **Optional Google Drive sync** (see section 8).
-- [ ] **Later (v3):** import CSV exports from brokerages (e.g. IBKR, moomoo, Tiger) and log dividends.
+- The user enters: applying as a couple/family or a single aged 35+; household monthly income; flat type and estimated price; CPF OA balance; target application year.
+- finfin calculates:
+  - whether the household is under the income ceiling
+  - the Enhanced CPF Housing Grant (EHG) amount for that income band
+  - the downpayment, split between cash and CPF
+  - the loan amount
+  - the months left to save, at the current savings rate
+- Shown: "Rules as of <date>" with a link to HDB, and a note that HDB's own calculator is the final word.
 
-## 6. Non-goals
+### Car
 
-- Storing user data on finfin's servers, including user accounts and server databases.
-- Bank or brokerage connections (SGFinDex, open banking APIs, login scraping).
-- Transaction-level expense tracking or statement uploads.
-- Buy/sell recommendations or naming specific products to invest in.
-- Executing trades or moving money.
-- Tax calculations.
+- The user enters: COE category (A or B), car price before COE (or a total quote), and loan tenure.
+- finfin calculates:
+  - the total price, using the latest COE premium
+  - the upfront cash needed, using the car-loan limit from the rules file
+  - the cost per month over the car's 10-year life
+  - the months left to save
+- Shown: the bidding exercise the COE premium comes from, plus an "if COE moves ±$10k" slider.
 
-## 7. User flows
+### Emergency fund
 
-### Flow 1 — First run (goal: under 3 minutes)
+- Target: months of spending (default from the rules file, adjustable by the user) × monthly spending.
+- Shown: the gap to the target, and which accounts count toward it (cash only, by default).
 
-1. The user opens finfin and either clicks "Try with sample data" or "Start".
-2. They add accounts by picking from the fixed list.
-3. They enter this month's balances in the account and amount rows.
-4. They set one goal.
-5. The dashboard and first recap appear.
-6. finfin offers to download the monthly reminder and to export a backup.
+### Custom goal (wedding, travel, master's degree)
 
-### Flow 2 — Monthly check-in
+- The user enters: a target amount, a date, and which accounts count toward it.
+- finfin calculates: progress and the amount needed per month.
 
-1. The reminder fires and the user opens finfin.
-2. They update the amount next to each account (DBS, OCBC, Syfe...), and add a row for anything new.
-3. They review the rows and save.
-4. The recap shows what changed, the biggest mover and goal status. If something is unusual, finfin asks why and saves the answer as a note.
-5. finfin prompts the user to export a backup.
+### Something to buy (e.g. a bag)
 
-### Flow 3 — Ask finfin
+The user just types what they want, e.g. "Coach Brooklyn 28". finfin searches the web for that product's price in the user's country and currency, the user taps the right match, and it becomes a goal. No link pasting.
 
-1. The user asks, e.g., "When will I hit $30k at this pace?"
-2. AI decides which calculation is needed.
-3. Code runs the calculation on the user's local data.
-4. AI explains the result in plain language and shows the numbers.
+1. The user types the product name and finfin finds the country: by default from the browser's language and time-zone settings (no IP lookup), and the user can change it. The country sets the currency (SGD for Singapore).
+2. finfin searches with a web search API for queries like `"Coach Brooklyn 28" price Singapore`. Results are ranked toward a per-country list of trusted shops: official brand sites, then major local department stores and retailers.
+3. finfin reads the price from the top 3–5 result pages:
+   1. first, structured product data on the page (schema.org Product / Offer: name, price, currency, availability)
+   2. if that's missing, meta price tags
+   3. if neither exists, the LLM reads the page text
+4. The LLM checks each page is exactly the right product. It checks model, size (28 vs 25), material and new vs pre-owned, and gives a match confidence. Low-confidence matches are hidden.
+5. The user sees 1–3 price cards: product image, shop name, price in their local currency, the date it was checked and a link. One tap picks a card. If no local price is found, finfin shows the brand's price in another country converted at today's rate, clearly labelled "converted".
+6. The goal is created: target = chosen price + an optional buffer slider for brands that raise prices.
+7. The goal shows:
+   - months to afford it at the current savings rate
+   - whether buying it delays a bigger goal (e.g. "pushes your BTO downpayment back by 2 months")
+   - how much of your emergency fund it would use if bought today
+8. The bookmark link stores the product name, the chosen shop and the price when the goal was set. Reopening the bookmark checks the price again and shows "Price is up $X since you set this goal".
+9. If nothing reliable is found, the user types the price. The goal still works.
 
-### Flow 4 — Investments (v2)
+**Cost and limits:**
 
-1. The user adds holdings (ticker, units, average cost).
-2. Live prices load and values are converted to SGD.
-3. The portfolio view and allocation appear.
-4. The portfolio value flows into that month's net worth.
+- Search API: Tavily's free plan (1,000 credits a month, no card) covers search plus reading the pages. Each lookup uses about 2 credits, so roughly 500 lookups a month before caching.
+- Caching: results for the same product + country are cached for 24 hours. The cache holds public prices only, no user data, so popular items cost nothing extra.
+- Fallback: Brave Search API, which gives $5 of free credit a month but needs a card. Google's Custom Search JSON API isn't an option, because it's closed to new users.
+- Fetching pages: only when a user searches, respect robots.txt, never fetch pages that need a login, and send a clear user-agent.
 
-## 8. Data and privacy
+## 5. Live data sources
 
-finfin is local-first: user data lives only on the user's device, or in storage the user owns. finfin's servers never store it. Some data does leave the device to reach the AI (see "What the AI sees"), so the app says "never stores", not "never leaves".
+All the data finfin shows is public data. A scheduled job collects it into small JSON files that the app reads, so collecting data never involves any user data.
 
-- **Where data lives:** IndexedDB in the user's browser. There are no user accounts and no database. The app asks the browser for persistent storage, and shows a warning if it is refused, because browsers (Safari in particular) can clear site data after a period of inactivity, which matters for a monthly app.
-- **Backup:** an export file encrypted with a passphrase the user chooses (AES-GCM through the browser's built-in Web Crypto API, with the key derived from the passphrase using PBKDF2 and a high iteration count). The user keeps it wherever they like. Backup files are never committed to git.
-- **Sync (v2, optional):** the user signs in with Google and finfin saves one file to their own Google Drive, using a permission scope that only covers files finfin created.
-- **What the AI sees:** account labels and amounts only, never real names, account numbers or NRIC. Account names come from the fixed list, so most data sent is not free text. The free text that remains (Ask finfin questions, "Other" account names, month notes) is redacted in the browser before it is sent: NRIC/FIN, phone numbers, emails and long digit runs are removed.
-- **Backend logging:** the backend only passes requests on to the LLM and the price API. It does not log request bodies.
-- **Bring your own key (optional):** a setting lets users paste their own LLM key, so requests go straight from their browser to the provider.
-- **Local-only mode:** a toggle turns off all AI. Check-ins, the dashboard and goals still work.
-- **Delete everything:** one button clears all local data.
-- **CPF:** not supported in v1. If it is added later as an optional account type, it will be manual balance entry only: finfin will never connect to CPF or track contributions, because CPF data is sensitive and finfin cannot check it.
+| Data | Source | How it's collected | Refresh |
+| --- | --- | --- | --- |
+| T-bill and SSB yields | MAS bonds and bills pages | The JSON endpoint behind the MAS pages, as used by the open-source sgfixedincome package. It's undocumented, so fall back to scraping the page if it breaks. | Weekly, plus after each auction |
+| COE premiums | data.gov.sg — COE Bidding Results / Prices (LTA) | Official open-data API, Singapore Open Data Licence | After each bidding exercise (every 2 weeks) |
+| Savings-account and fixed-deposit rates | Each bank's official rates page (DBS/POSB, OCBC, UOB, Standard Chartered, digital banks) | Weekly scrape with Apify or Playwright, then a quick manual check before publishing. Check each site's terms first. | Weekly |
+| Exchange rates | MAS statistics — exchange rates | MAS data, or a free exchange-rate API | Daily |
+| Stock and ETF prices | A free market-data API (to be chosen; it must cover SGX and US tickers) | Fetched through the backend when the user asks, cached for 15 minutes | On demand |
+| BTO grants and income ceilings | HDB, CPF Board and MND pages | Hand-maintained rules file (section 6) | After each Budget, National Day Rally or HDB announcement |
+| Benchmarks (income, savings) | MOM and SingStat datasets via data.gov.sg | Yearly download | Yearly |
+| Product prices (shopping goals) | Web search API (Tavily free plan; Brave as fallback), then the top result pages: brand sites and local retailers | Search when the user types a product, read structured price data from the pages, LLM reads the page and checks the match if needed; manual entry if nothing reliable | When the user searches or reopens a bookmark; cached 24 hours per product + country |
 
-The privacy promise, shown in the app's FAQ (not in the page header): "finfin never stores your data. It lives on your device or in your own Google Drive." The FAQ also holds the other explanations (how goals are judged, how skipped months work, what the AI sees) so the main screens stay uncluttered. It must only describe features that exist.
+**The pipeline:**
 
-## 9. AI design and guardrails
+1. A GitHub Actions job runs on a schedule (free) and calls the scrapers and APIs.
+2. It checks each value: the format is right, the value is within a sensible range, and it hasn't jumped more than a set limit since the last run.
+3. If everything passes, it commits `rates.json` and `coe.json` to the repo, and the app reads them from the CDN.
+4. If a check fails, the old file is kept and an alert is sent to you. The app always shows when each number was last updated.
 
-The core rule: the LLM interprets and explains, and code does all the arithmetic. The LLM never calculates a figure the user sees.
+## 6. Rules engine
+
+Rules aren't scraped. They change a few times a year and need human judgement, so they live in versioned JSON files with sources. Code applies them, and AI never makes them up.
+
+```json
+{
+  "rule": "ehg_bto_family",
+  "effective_from": "YYYY-MM-DD",
+  "source_url": "https://www.hdb.gov.sg/...",
+  "last_checked": "YYYY-MM-DD",
+  "income_bands": [{"max_income": 0, "grant": 0}]
+}
+```
+
+| Rules file | Contents | Where to check it |
+| --- | --- | --- |
+| `bto.json` | Income ceilings by flat type and applicant type, EHG grant bands, downpayment and loan rules | HDB and CPF Board grant pages |
+| `car.json` | COE categories, car-loan limits, the 10-year COE life | LTA OneMotoring, MAS car financing rules |
+| `cpf.json` | Contribution and allocation rates by age, CPF OA use for housing | CPF Board |
+| `benchmarks.json` | Emergency-fund months, savings-rate guidance | A cited Singapore source (still to be chosen) |
+
+**What's verified so far, still to be confirmed against HDB before launch:**
+
+- Eligible first-timer families buying a BTO can get an EHG of up to $120,000; first-timer singles up to $60,000 (MND).
+- National Day Rally 2026 raised the BTO income ceiling for families from $14,000 to $16,000, and for singles aged 35+ from $7,000 to $8,000 (Home & Decor).
+
+**Quality checks:**
+
+- 30+ test cases, each checked against HDB's and CPF Board's own calculators.
+- CI fails if any rules file has a `last_checked` date older than 6 months.
+- The app shows "Rules as of <date>".
+
+## 7. Saving without storing
+
+By default, nothing is kept: close the tab and the numbers are gone. Two optional ways to come back faster, and neither involves finfin's servers:
+
+- **Bookmark link:** the user's numbers are packed, compressed and encoded after the `#` in the URL. Browsers never send that part of a URL to a server. Bookmarking it is the save, and opening it fills everything in again.
+  - The user can also lock the link with a passphrase (encrypted in the browser with the built-in Web Crypto API).
+  - The app warns that anyone holding an unlocked link can see the numbers.
+- **Compare with last time:** paste or open an older link next to the current numbers. finfin shows what changed (net worth, goal dates) without ever having stored the history.
+
+Every screen shows: "finfin doesn't store your numbers. They exist only in this tab, or in a link you choose to keep."
+
+## 8. AI design and guardrails
+
+AI turns what the user types into structured data and explains the results. Code and the rules file produce every number, and the AI never calculates or makes up a figure, rate or rule.
 
 | AI feature | How it works | How it's checked |
 | --- | --- | --- |
-| Monthly recap | Code calculates every change and goal status. The LLM writes the summary from those numbers only. | Every number in the recap must match a calculated value; checked automatically |
-| Ask finfin | The LLM picks a tool (`get_history`, `project_goal`, `compare_months`, and `what_if` from v1.5). Code runs it, and the LLM explains the result. | Tool-selection accuracy on a set of test questions |
-| Unusual-month prompt | Code flags any account whose balance moves by more than both the percentage and the dollar threshold in settings (defaults 10% and $500), and the LLM writes the question to ask the user. | Manual review |
+| One-line entry | The LLM returns JSON `{account, type, amount}`. The user confirms before anything is used. | Field accuracy on 100+ sample entries ("4.2k", typos, "owe 500") |
+| Summary and next steps | Code produces a facts list (gaps, rate differences, flags). The LLM ranks the facts and writes three actions using only those numbers. | Automatic check that every number in the summary appears in the facts list |
+| Ask finfin | The LLM picks a tool (`project_goal`, `compare_cash_options`, `bto_eligibility`, `car_cost`, `what_if`). Code runs it, and the LLM explains the result. | Tool-selection accuracy on a set of test questions |
+| Product price search | The LLM writes the search query for the user's country, reads the price when a page has no structured data, and checks each result is the exact product (model, size, material, new vs pre-owned) with a confidence score. The user picks a card to confirm. | Test set of 30 products × 2–3 countries with prices checked by hand: right product found, and price within 1% |
 
-### Guardrails
+**Guardrails:**
 
-- No buy/sell advice and no naming specific products. Investment questions get general information only.
-- Every advice-style answer ends with "General guidance, not financial advice."
-- If the LLM can't be reached, the app falls back to a template recap with the same numbers. Check-ins never depend on AI.
-- The free backend can take about a minute to wake after being idle. Check-ins never wait for it: the recap shows a template version straight away and the AI version replaces it when it arrives. The app can send a wake-up request when it opens.
+- No buy/sell advice on specific stocks or funds, and no naming insurance or investment products.
+- Comparing government-issued instruments and bank deposit rates is factual information, so it's allowed, with sources.
+- Every advice-style answer ends with "General information, not financial advice. Check official sources before acting."
+- Only the numbers needed for an answer go to the LLM, never names or account numbers. The backend doesn't log anything.
+- If the LLM can't be reached, the app shows a template summary with the same numbers. The check-up never depends on AI.
+
+## 9. Non-goals
+
+- Storing user data: no user accounts, no database, no saved history on servers.
+- Monthly tracking or reminders. finfin is a check-up, not a tracker.
+- Bank or brokerage connections (SGFinDex, open banking, login scraping).
+- Transaction-level expense tracking.
+- Product recommendations, trading or moving money.
+- Tax filing, and replacing HDB's, CPF Board's or LTA's official calculators. finfin links to them as the final word.
 
 ## 10. Technical approach
 
-Everything runs on free tiers. The backend is stateless: it has no database and keeps nothing between requests.
+The app runs mostly in the browser, with a small backend that keeps nothing, and everything runs on free tiers.
 
 | Layer | Choice |
 | --- | --- |
-| Frontend | React + TypeScript, Vite, Tailwind, shadcn/ui, Recharts; hosted on Vercel |
-| Local data | IndexedDB via Dexie; Web Crypto (AES-GCM) for encrypted backups |
-| Backend | Python FastAPI, stateless, hosted on Render free. It forwards LLM and price requests, and keeps API keys out of the browser. |
-| LLM | Groq free tier, with JSON output and tool calling, validated with Pydantic. Check Groq's current data-use terms before launch. |
-| Market data (v2) | A free price API plus an exchange-rate API, cached on the backend to stay within free limits |
-| Quality | Vitest, pytest, and an evaluation script for recap numbers and tool choice (and entry parsing, if one-line entry is added); all run in GitHub Actions CI (type check, tests, build, a check that no secrets are committed) on every push and pull request |
-| Deploy | GitHub Actions deploys the web app to Vercel after the checks pass: `main` to production, pull requests to a preview. The API is deployed separately to Render |
-| BI | Export to CSV for a Power BI net-worth report (v1.5) |
-
-### Data model
-
-- **accounts:** id, category, institution, account_type (all three from the fixed list; institution and account_type may be a custom name under "Other"), nickname (optional), type (asset or liability) and class (cash, invested, other), both set from the account type (CPF may be added later as an optional class), currency
-- **snapshots:** month, account_id, balance, note (the answer to "What happened?"). One row only for months the user entered. Months with no entry have no rows.
-- **goals:** name, target, date, allocations (each: account_id and a whole-number percent share of that account)
-- **settings:** local-only mode, own LLM key, last backup date, reminder preference, unusual-move thresholds (percentage and dollar amount, defaults 10% and $500), monthly expenses (v1.5)
-- **holdings (v2):** ticker, units, avg_cost, currency, account_id
-- **prices (v2):** cached in memory only
-
-v1 balances are in SGD. A non-SGD account needs an exchange rate, which arrives with v2; until then, users enter the SGD value.
+| Frontend | React + TypeScript, Vite, Tailwind, shadcn/ui, Recharts; hosted on Vercel. All calculations run in the browser. |
+| Rules and calculations | A TypeScript module that reads the `rules/*.json` files; tested with Vitest using the HDB and CPF test cases |
+| Data pipeline | Python scrapers and API clients (MAS, data.gov.sg, bank pages, with Apify where needed), run by GitHub Actions on a schedule. They publish checked JSON files. |
+| Backend | FastAPI on Render free, stateless. It forwards LLM calls and market-price calls, keeping keys out of the browser, and logs nothing. |
+| LLM | Groq free tier; JSON output and tool calling, validated with Pydantic |
+| Save and share | Links that carry the numbers after `#`, with optional Web Crypto encryption; PDF export in the browser |
+| Quality | Vitest, pytest, the evaluation script, and checks that the data files are fresh, all in CI |
 
 ## 11. Release plan
 
 | Release | What ships | Rough effort | Done when |
 | --- | --- | --- | --- |
-| v1 | Accounts (fixed Singapore list), monthly check-in, dashboard, goals, AI recap, Ask finfin, encrypted backup, sample data, evaluation set | ~1 week (to be re-estimated, see note) | 5 testers complete two check-ins (one past month, one current month) |
-| v1.5 | What-if planner, health checks, .ics reminder, milestones, CSV export, evaluation results in the README | ~3 days | Evaluation targets met |
-| v2 | Investments: holdings, live prices, conversion to SGD, allocation, portfolio recap; optional Google Drive sync | ~1 week | Portfolio value flows into net worth correctly |
-| v3 | Brokerage CSV import, dividends | Later | — |
-
-**Note:** the v1 list is seven features plus the evaluation harness and CI. Re-estimate after the first build slice (see Next steps).
-
-### Next steps (build order)
-
-1. ~~Settle the open questions that change the data model~~ (done: goal accounts, late check-ins, unusual-move threshold; see section 12).
-2. Review the account list in sg-accounts.json (does it cover your testers' accounts?), then build the data model, Dexie, account setup and the check-in rows (no AI). This is already a usable product.
-3. Build the recap-number check and the tool-selection test set before the features that use them.
-4. Dashboard and goals, all calculated in code.
-5. Template recap first, then the LLM recap with the automatic number check.
-6. Time the check-in against the 2-minute target and simplify until it fits.
-7. Ask finfin with the three v1 tools.
-8. Encrypted backup, restore and sample data.
-9. Test with 5 people. Ask the positioning question directly.
+| v1 | Net worth, emergency-fund and custom goals, "where your cash should sit" (T-bills, SSBs, bank rates), one-line entry, AI summary, bookmark link | ~1.5 weeks | 5 testers each name one thing they'll change |
+| v1.1 | BTO planner and car (COE) planner with rules files and test cases | ~1 week | All 30 rules test cases match the official calculators |
+| v1.2 | Live investment prices and US-dollar conversion, compare with an older link, PDF export, Ask finfin | ~1 week | Evaluation targets met |
+| Later | CPF projections, a wedding/BTO joint planner for couples | — | — |
 
 ## 12. Open questions
 
-### Decided
+- [ ] **Bank rates:** do the banks' website terms allow scraping their rates pages? If not, update a curated JSON by hand each week, with a "last verified" date.
+- [ ] **MAS endpoint:** the T-bill/SSB endpoint is undocumented. Is there an official MAS API catalogue alternative?
+- [ ] **Loan rules:** what are the current HDB loan limits, bank loan limits and car-loan caps? Confirm them on official pages before writing `bto.json` and `car.json`.
+- [ ] **Benchmarks source:** which Singapore source should set the emergency-fund months and savings-rate guidance?
+- [ ] **Price API:** which free provider covers SGX and US tickers within its free limits?
+- [ ] **Positioning:** do testers value the live Singapore data enough to come back without a reminder?
+- [ ] **Product search:** how often does search return a correct local price? Test 30 popular items (bags, phones, sneakers) in Singapore and one other country, and list which shops block automated visits, before launching product search.
 
-- [x] **Goal accounts:** the user chooses which accounts count toward each goal, since it depends on the goal. CPF is out of v1; see section 8.
-- [x] **Late check-ins:** only what the user enters is saved. A skipped month stays empty and there is no reminder to catch up. Bank statements show spending, not the remaining balance, so finfin can't fill the gap. Consequences: the trend line joins the months that exist, "change" compares with the last entered month and says which month that was (e.g. "vs Aug"), and goal projections use real dates between entries.
-- [x] **On track, ahead or behind:** worked out in code, never by the LLM. Needed per month = (target − current progress) ÷ months from the latest entered month to the target month. Pace = average monthly change over the last 6 months of check-ins. Pace at or above needed is on track, at or above 1.2× needed is ahead, and below needed is behind. It needs two check-ins to judge the pace. A goal also shows reached, past its date, or no balances yet. Progress is the combined latest balance of the accounts the user ticked for that goal.
-- [x] **Unusual move:** the "What happened?" prompt appears only when both are true: the account's move is over the percentage threshold and over the dollar threshold. Defaults are 10% and $500, and the user can change both in settings. The answer is stored as a note on that snapshot.
+## Sources
 
-### Still open
-
-- [ ] **Backups:** how hard should finfin push them, given that data is lost if the browser is cleared?
-  *Proposed:* prompt after every check-in, show the date of the last backup, and warn if it is more than 1 month old.
-- [ ] **Price API:** which free provider covers both SGX and US tickers within its free limits? Check before v2.
-- [ ] **Positioning:** is AI entry + recap enough reason to switch from a spreadsheet template? Ask testers directly.
+- MAS — T-bills statistics
+- sgfixedincome package — MAS API client
+- data.gov.sg — COE Bidding Results / Prices
+- MND — housing grants
+- CPF Board — guide to EHG and PHG
+- Home & Decor — NDR 2026 housing updates

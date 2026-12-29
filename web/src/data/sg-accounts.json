@@ -258,6 +258,31 @@
    ]
   },
   {
+   "id": "cpf",
+   "label": "CPF",
+   "institutions": [],
+   "accountTypes": [
+    {
+     "id": "cpf-oa",
+     "name": "CPF Ordinary Account (OA)",
+     "kind": "asset",
+     "class": "other"
+    },
+    {
+     "id": "cpf-sa",
+     "name": "CPF Special Account (SA)",
+     "kind": "asset",
+     "class": "other"
+    },
+    {
+     "id": "cpf-ma",
+     "name": "CPF MediSave Account (MA)",
+     "kind": "asset",
+     "class": "other"
+    }
+   ]
+  },
+  {
    "id": "crypto",
    "label": "Crypto",
    "institutions": [
